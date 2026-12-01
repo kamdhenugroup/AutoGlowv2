@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type {Location, ServiceCard} from '@/lib/data'
 import {imageSrc} from '@/sanity/image'
+import {whatsappUrl} from '@/lib/whatsapp'
 import {cn} from './ui'
 import {Clock, Globe, MapPin, Phone, WhatsAppIcon} from './icons'
 
@@ -35,6 +36,7 @@ export function ServiceCardItem({s, sizes, className, rail}: {s: ServiceCard; si
  * and contacts line up across the grid whatever their length.
  */
 export function StudioCard({l, className, whatsappLabel}: {l: Location; className?: string; whatsappLabel?: string}) {
+  const whatsappHref = whatsappUrl(l.whatsapp ?? '')
   return (
     <article className={cn('row-span-4 grid gap-5 rounded-sm bg-paper p-7 sm:grid-rows-subgrid xl:p-8', className)}>
       <div>
@@ -65,8 +67,8 @@ export function StudioCard({l, className, whatsappLabel}: {l: Location; classNam
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         )}
-        {l.whatsapp ? (
-          <a href={`https://wa.me/91${l.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5">
+        {whatsappHref ? (
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5">
             <WhatsAppIcon size={16} />
             <span className="link-underline">WA: {l.whatsapp}</span>
             <span className="sr-only"> (opens in a new tab)</span>
