@@ -21,11 +21,11 @@ const client = createClient({
   useCdn: false,
 })
 
-const ADDRESS = 'NH Bypass, Kamadhenu Cars, 49/270, Thykoodam, Vyttila, Kochi, Ernakulam, Keralam 682019'
-const SHORT_ADDRESS = 'Kamadhenu Cars, Thykoodam, Vyttila'
+const ADDRESS = 'Kamdhenu cars, NH Bypass, 49/270, Thykoodam, Vyttila, Kochi, Ernakulam, Kerala – 682019'
+const SHORT_ADDRESS = 'Kamdhenu cars, Thykoodam, Vyttila'
 const SEO_TITLE = 'AutoGlow Kochi | Car Detailing, PPF & Ceramic Coating'
 const SEO_DESCRIPTION =
-  'Find AutoGlow Kochi at Kamadhenu Cars, NH Bypass, Vyttila. Explore PPF, ceramic coating, window tint and car detailing. Call or WhatsApp +91 90727 38000.'
+  'Find AutoGlow Kochi at Kamdhenu cars, NH Bypass, Vyttila. Explore PPF, ceramic coating, window tint and car detailing. Call or WhatsApp +91 90727 38000.'
 
 async function main() {
   const location = await client.fetch<{_id: string; address?: string; shortAddress?: string} | null>(
