@@ -6,6 +6,7 @@ import {SITE_URL, jsonLd, pageMetadata} from '@/lib/seo'
 import {Clock, Globe, MapPin, Navigation, Phone, WhatsAppIcon} from '@/components/icons'
 import {MapEmbed} from '@/components/MapEmbed'
 import {buttonClass} from '@/components/ui'
+import {whatsappUrl} from '@/lib/whatsapp'
 
 const getPage = () => sanityFetch({query: LOCATIONS_PAGE_QUERY, tags: ['locationsPage']})
 
@@ -17,11 +18,21 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 
 export default async function LocationsPage() {
   const [p, locations, s] = await Promise.all([getPage(), getLocations(), getSettings()])
-  const ld = locations.map((l) => ({
+  const locationsWithWhatsApp = locations.map((l) => ({
+    ...l,
+    whatsappHref: l.whatsapp ? whatsappUrl(l.whatsapp) : null,
+  }))
+  const ld = locationsWithWhatsApp.map((l) => ({
     '@context': 'https://schema.org',
     '@type': 'AutoRepair',
     name: l.title,
-    address: {'@type': 'PostalAddress', addressLocality: l.city, addressCountry: l.country, streetAddress: l.address},
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: l.city,
+      ...(l.city === 'Kochi' ? {addressRegion: 'Kerala', postalCode: '682019'} : {}),
+      addressCountry: l.country === 'India' ? 'IN' : l.country,
+      streetAddress: l.address,
+    },
     ...(l.phone ? {telephone: `+91${l.phone}`} : {}),
     url: l.website ?? `${SITE_URL}/locations`,
     hasMap: l.mapUrl,
@@ -44,7 +55,7 @@ export default async function LocationsPage() {
 
       <section className="wrap pb-[clamp(72px,10vw,144px)]">
         <ul className="space-y-3">
-          {locations.map((l) => (
+          {locationsWithWhatsApp.map((l) => (
             <li key={l._id} className="grid gap-8 rounded-sm bg-mist p-[clamp(24px,3.4vw,48px)] lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-5">
                 <h2 className="display text-[clamp(24px,2.6vw,34px)]">{l.title}</h2>
@@ -81,9 +92,9 @@ export default async function LocationsPage() {
                   )}
                 </dl>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  {l.whatsapp && (
+                  {l.whatsappHref && (
                     <a
-                      href={`https://wa.me/91${l.whatsapp}`}
+                      href={l.whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={buttonClass('primary', 'h-11 px-5')}
@@ -98,7 +109,7 @@ export default async function LocationsPage() {
                       href={l.website}
                       target="_blank"
                       rel="noopener"
-                      className={buttonClass(l.whatsapp ? 'quiet' : 'primary', 'h-11 px-5')}
+                      className={buttonClass(l.whatsappHref ? 'quiet' : 'primary', 'h-11 px-5')}
                     >
                       <Globe size={16} aria-hidden="true" />
                       {new URL(l.website).hostname.replace(/^www\./, '')}

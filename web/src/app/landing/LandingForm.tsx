@@ -2,6 +2,7 @@
 
 import {useState} from 'react'
 import {cn} from '@/components/ui'
+import {whatsappUrl} from '@/lib/whatsapp'
 
 type Props = {
   studios: {city: string; whatsapp: string}[]
@@ -36,6 +37,7 @@ export function LandingForm(p: Props) {
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
   const wa = p.studios.find((s) => s.city === location)?.whatsapp ?? p.studios[0]?.whatsapp ?? ''
+  const waHref = whatsappUrl(wa)
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -58,9 +60,8 @@ export function LandingForm(p: Props) {
       .replaceAll('{mobile}', mobile)
       .replaceAll('{car}', car)
       .replaceAll('{service}', serviceName)
-    setTimeout(() => {
-      window.location.href = `https://wa.me/91${wa}?text=${encodeURIComponent(message)}`
-    }, 1500)
+    const chatHref = whatsappUrl(wa, message)
+    if (chatHref) setTimeout(() => (window.location.href = chatHref), 1500)
   }
 
   if (done)
@@ -72,7 +73,9 @@ export function LandingForm(p: Props) {
         <h3 className="display mt-6 text-[22px]">{p.successHeading}</h3>
         <p className="mx-auto mt-3 max-w-[340px] text-[15px] text-body">{p.successBody}</p>
         <a
-          href={`https://wa.me/91${wa}`}
+          href={waHref ?? '/whatsapp'}
+          target={waHref ? '_blank' : undefined}
+          rel={waHref ? 'noopener noreferrer' : undefined}
           className="mt-6 inline-flex h-[52px] items-center rounded-sm bg-ink px-6 text-[15px] font-medium text-paper"
         >
           {p.successButton}
