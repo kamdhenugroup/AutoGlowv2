@@ -74,7 +74,7 @@ function seoTitleFor(slug: string, title: string) {
 
 const SHORT_ADDRESS: Record<string, string> = {
   Ahmedabad: 'Infinium Toyota Showroom, SG Hwy',
-  Kochi: 'Kamdhenu Cars, Thykoodam, Vyttila',
+  Kochi: 'Kamdhenu cars, Thykoodam, Vyttila',
   Dubai: 'Al Quoz Industrial Area 3',
   'Abu Dhabi': 'Mussafah M37',
 }
