@@ -1,12 +1,11 @@
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {WHATSAPP_QUERY} from '@/sanity/queries'
+import {getWhatsappPage} from '@/cms/queries'
 import {getLocations} from '@/lib/data'
 import {pageMetadata} from '@/lib/seo'
 import {Eyebrow, TextLink, buttonClass} from '@/components/ui'
 import {whatsappUrl} from '@/lib/whatsapp'
 
-const getPage = () => sanityFetch({query: WHATSAPP_QUERY, tags: ['whatsappPage']})
+const getPage = () => getWhatsappPage()
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPage())?.seo, '/whatsapp')

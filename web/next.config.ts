@@ -1,5 +1,8 @@
 import type {NextConfig} from 'next'
 
+// Where uploaded CMS images are served from (nginx serves the CMS media folder at /uploads).
+const media = new URL(process.env.CMS_MEDIA_URL || 'https://autoglowcare.in/uploads')
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -12,8 +15,15 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     qualities: [75, 90],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Only for testing against a CMS on this machine; never set in production.
+    dangerouslyAllowLocalIP: process.env.CMS_LOCAL_IMAGES === '1',
     remotePatterns: [
-      {protocol: 'https', hostname: 'cdn.sanity.io', pathname: '/images/6qzta0cg/**'},
+      {
+        protocol: media.protocol.replace(':', '') as 'http' | 'https',
+        hostname: media.hostname,
+        port: media.port,
+        pathname: `${media.pathname.replace(/\/$/, '')}/**`,
+      },
       {protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/dnf24p24f/**'},
       {protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**'},
     ],

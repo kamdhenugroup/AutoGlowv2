@@ -1,9 +1,8 @@
 import Image, {getImageProps} from 'next/image'
 import {preload} from 'react-dom'
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {HOME_QUERY} from '@/sanity/queries'
-import {imageSrc, originalUrl} from '@/sanity/image'
+import {getHomePage} from '@/cms/queries'
+import {imageSrc, originalUrl} from '@/cms/image'
 import {getBrands, getLocations, getServices, getSettings} from '@/lib/data'
 import {pageMetadata} from '@/lib/seo'
 import {MarqueePause} from '@/components/fx/MarqueePause'
@@ -37,7 +36,7 @@ function HeroPicture({desktop, mobile, alt, mobileAlt}: {desktop: string; mobile
   )
 }
 
-const getHome = () => sanityFetch({query: HOME_QUERY, tags: ['homePage']})
+const getHome = () => getHomePage()
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHome()

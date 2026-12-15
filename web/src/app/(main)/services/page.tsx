@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type {Metadata} from 'next'
 import {getServices, getServicesPage} from '@/lib/data'
-import {imageSrc} from '@/sanity/image'
+import {imageSrc} from '@/cms/image'
 import {pageMetadata} from '@/lib/seo'
 
 export async function generateMetadata(): Promise<Metadata> {

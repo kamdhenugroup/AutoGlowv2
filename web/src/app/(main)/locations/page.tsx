@@ -1,6 +1,5 @@
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {LOCATIONS_PAGE_QUERY} from '@/sanity/queries'
+import {getLocationsPage} from '@/cms/queries'
 import {getLocations, getSettings} from '@/lib/data'
 import {SITE_URL, jsonLd, pageMetadata} from '@/lib/seo'
 import {Clock, Globe, MapPin, Navigation, Phone, WhatsAppIcon} from '@/components/icons'
@@ -8,7 +7,7 @@ import {MapEmbed} from '@/components/MapEmbed'
 import {buttonClass} from '@/components/ui'
 import {whatsappUrl} from '@/lib/whatsapp'
 
-const getPage = () => sanityFetch({query: LOCATIONS_PAGE_QUERY, tags: ['locationsPage']})
+const getPage = () => getLocationsPage()
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPage())?.seo, '/locations')

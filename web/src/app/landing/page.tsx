@@ -1,6 +1,5 @@
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {LANDING_QUERY} from '@/sanity/queries'
+import {getLandingPage} from '@/cms/queries'
 import {getLocations, getServices} from '@/lib/data'
 import {pageMetadata} from '@/lib/seo'
 import {Stats} from '@/components/blocks'
@@ -8,7 +7,7 @@ import {Eyebrow, SmartLink} from '@/components/ui'
 import {EmbedFacade} from '@/components/EmbedFacade'
 import {LandingForm} from './LandingForm'
 
-const getPage = () => sanityFetch({query: LANDING_QUERY, tags: ['landingPage']})
+const getPage = () => getLandingPage()
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPage())?.seo, '/landing')

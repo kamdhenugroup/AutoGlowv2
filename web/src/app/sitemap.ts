@@ -1,13 +1,12 @@
 import type {MetadataRoute} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {ARTICLE_SLUGS_QUERY, SERVICE_SLUGS_QUERY} from '@/sanity/queries'
+import {getArticleSlugs, getServiceSlugs} from '@/cms/queries'
 import {SITE_URL} from '@/lib/seo'
 
 // Same URLs, priorities and change frequencies as the previous sitemap.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, articles] = await Promise.all([
-    sanityFetch({query: SERVICE_SLUGS_QUERY, tags: ['service']}),
-    sanityFetch({query: ARTICLE_SLUGS_QUERY, tags: ['article']}),
+    getServiceSlugs(),
+    getArticleSlugs(),
   ])
   const now = new Date()
   return [

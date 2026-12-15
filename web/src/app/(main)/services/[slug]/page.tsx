@@ -2,9 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {SERVICE_QUERY, SERVICE_SLUGS_QUERY} from '@/sanity/queries'
-import {imageSrc} from '@/sanity/image'
+import {getService as fetchService, getServiceSlugs} from '@/cms/queries'
+import {imageSrc} from '@/cms/image'
 import {getServicesPage, getSettings} from '@/lib/data'
 import {SITE_URL, jsonLd, social} from '@/lib/seo'
 import {Button} from '@/components/ui'
@@ -12,10 +11,10 @@ import {YouTubeShort} from '@/components/YouTubeShort'
 
 type Props = {params: Promise<{slug: string}>}
 
-const getService = (slug: string) => sanityFetch({query: SERVICE_QUERY, params: {slug}, tags: ['service', `service:${slug}`]})
+const getService = (slug: string) => fetchService(slug)
 
 export async function generateStaticParams() {
-  const slugs = await sanityFetch({query: SERVICE_SLUGS_QUERY, tags: ['service']})
+  const slugs = await getServiceSlugs()
   return slugs.map((slug) => ({slug}))
 }
 export const dynamicParams = false

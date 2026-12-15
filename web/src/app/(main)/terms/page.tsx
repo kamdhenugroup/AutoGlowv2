@@ -1,12 +1,11 @@
 import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
-import {sanityFetch} from '@/sanity/client'
-import {TERMS_QUERY} from '@/sanity/queries'
+import {getTermsPage} from '@/cms/queries'
 import {pageMetadata} from '@/lib/seo'
 import {RichText} from '@/components/RichText'
 import {TextLink} from '@/components/ui'
 
-const getPage = () => sanityFetch({query: TERMS_QUERY, tags: ['termsPage']})
+const getPage = () => getTermsPage()
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPage())?.seo, '/terms')

@@ -2,9 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {ARTICLE_QUERY, ARTICLE_SLUGS_QUERY, ARTICLES_PAGE_QUERY} from '@/sanity/queries'
-import {imageSrc} from '@/sanity/image'
+import {getArticle as fetchArticle, getArticleSlugs, getArticlesPage} from '@/cms/queries'
+import {imageSrc} from '@/cms/image'
 import {longDate} from '@/lib/format'
 import {SITE_URL, social} from '@/lib/seo'
 import {RichText, headingIds} from '@/components/RichText'
@@ -12,10 +11,10 @@ import {ShareArticle, TableOfContents} from '@/components/ArticleAside'
 
 type Props = {params: Promise<{slug: string}>}
 
-const getArticle = (slug: string) => sanityFetch({query: ARTICLE_QUERY, params: {slug}, tags: ['article', `article:${slug}`]})
+const getArticle = (slug: string) => fetchArticle(slug)
 
 export async function generateStaticParams() {
-  const items = await sanityFetch({query: ARTICLE_SLUGS_QUERY, tags: ['article']})
+  const items = await getArticleSlugs()
   return items.map((a) => ({slug: a.slug}))
 }
 export const dynamicParams = false
@@ -40,7 +39,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function ArticlePage({params}: Props) {
   const {slug} = await params
-  const [a, page] = await Promise.all([getArticle(slug), sanityFetch({query: ARTICLES_PAGE_QUERY, tags: ['articlesPage']})])
+  const [a, page] = await Promise.all([getArticle(slug), getArticlesPage()])
   if (!a) notFound()
   const body = (a.body ?? []) as Parameters<typeof RichText>[0]['value']
   const {toc} = headingIds(body)

@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type {Location, ServiceCard} from '@/lib/data'
-import {imageSrc} from '@/sanity/image'
+import {imageSrc} from '@/cms/image'
 import {whatsappUrl} from '@/lib/whatsapp'
 import {cn} from './ui'
 import {Clock, Globe, MapPin, Phone, WhatsAppIcon} from './icons'

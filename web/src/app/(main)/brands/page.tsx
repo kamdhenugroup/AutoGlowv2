@@ -1,11 +1,10 @@
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {BRANDS_PAGE_QUERY} from '@/sanity/queries'
-import {originalUrl} from '@/sanity/image'
+import {getBrandsPage} from '@/cms/queries'
+import {originalUrl} from '@/cms/image'
 import {getBrands} from '@/lib/data'
 import {pageMetadata} from '@/lib/seo'
 
-const getPage = () => sanityFetch({query: BRANDS_PAGE_QUERY, tags: ['brandsPage']})
+const getPage = () => getBrandsPage()
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPage())?.seo, '/brands')
