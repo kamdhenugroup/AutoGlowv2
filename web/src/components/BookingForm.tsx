@@ -3,6 +3,7 @@
 import {useRef, useTransition} from 'react'
 import {toast} from 'sonner'
 import {submitBooking} from '@/app/actions'
+import {trackEvent} from '@/lib/track'
 
 type Labels = {
   name?: string | null
@@ -51,6 +52,11 @@ export function BookingForm({labels: l, cities, services, error}: {labels: Label
         start(async () => {
           const r = await submitBooking(fd)
           if (r.success) {
+            trackEvent('generate_lead', {
+              form_name: 'book_inspection',
+              service: String(fd.get('service') || ''),
+              city: String(fd.get('city') || ''),
+            })
             toast.success(l?.success ?? '')
             ref.current?.reset()
           } else toast.error(r.error || error)
