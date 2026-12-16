@@ -73,7 +73,7 @@ function block(b: EmailBlock): string {
       }${b.hours ? `<p style="margin:0 0 6px;font-family:${FONT};font-size:14px;color:${BODY}">${esc(b.hours)}</p>` : ''}${
         b.phone || b.mapUrl
           ? `<p style="margin:10px 0 0;font-family:${FONT};font-size:14px">${[
-              b.phone ? `<a href="tel:${esc(b.phone)}" style="color:${INK};font-weight:600">${esc(b.phone)}</a>` : '',
+              b.phone ? `<a href="tel:${esc(b.phone.replace(/\s/g, ''))}" style="color:${INK};font-weight:600">${esc(b.phone)}</a>` : '',
               b.mapUrl ? `<a href="${esc(b.mapUrl)}" style="color:${INK};font-weight:600">Get directions</a>` : '',
             ]
               .filter(Boolean)
