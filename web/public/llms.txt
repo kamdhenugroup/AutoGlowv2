@@ -14,7 +14,9 @@ Key facts:
 
 - [Home](https://autoglowcare.in/): Brand overview, studios, and the full service catalogue
 - [About](https://autoglowcare.in/about): Company story, Kamdhenu Group heritage, mission and vision
-- [Services](https://autoglowcare.in/services): All 12 services with detailed explanations
+- [Services](https://autoglowcare.in/services): All 13 services with detailed explanations
+- [Packages](https://autoglowcare.in/packages/): Ten fixed-price care packages with starting prices, warranties and what each includes
+- [Articles](https://autoglowcare.in/articles): Guides on PPF, coatings, costs in Ahmedabad and Kochi, and car care
 - [Locations](https://autoglowcare.in/locations): Studio addresses, hours, and contact details
 - [Book Inspection](https://autoglowcare.in/book-inspection): Book a vehicle inspection at any studio
 
@@ -32,6 +34,22 @@ Key facts:
 - [Denting and Painting](https://autoglowcare.in/services/denting-and-painting): Body repair and refinishing
 - [Rim Repair](https://autoglowcare.in/services/rim-repair): Alloy wheel restoration
 - [Leather Restoration](https://autoglowcare.in/services/leather-restoration): Repair and renewal of leather interiors
+- [Car Modification](https://autoglowcare.in/services/car-modification): Exterior and interior styling upgrades
+
+## Packages (starting prices, India)
+
+- [Insta Shine Car Care](https://autoglowcare.in/packages/insta-shine): from ₹4,999 (AutoGlow Essential)
+- [Complete Detailing & Paint Protection](https://autoglowcare.in/packages/complete-detailing): from ₹9,999, warranty 2 years (AutoGlow Essential)
+- [Ceramic Coating Protection](https://autoglowcare.in/packages/ceramic-coating): from ₹12,999, warranty up to 5 years (AutoGlow Plus)
+- [Premium Window Tinting](https://autoglowcare.in/packages/window-tinting): from ₹14,999, warranty 5 years (AutoGlow Plus)
+- [Graphene Paint Protection](https://autoglowcare.in/packages/graphene-coating): from ₹14,999, warranty up to 5 years (AutoGlow Plus)
+- [Luxury Car Express Service](https://autoglowcare.in/packages/luxury-express-service): from ₹34,999 (AutoGlow Premium)
+- [Vinyl Wrap Styling](https://autoglowcare.in/packages/vinyl-wrap): from ₹39,999 (AutoGlow Premium)
+- [Paint Protection Film (PPF)](https://autoglowcare.in/packages/ppf): from ₹74,999, warranty up to 10 years (AutoGlow Elite)
+- [Colour PPF Protection](https://autoglowcare.in/packages/colour-ppf): from ₹99,999, warranty 5 years (AutoGlow Elite)
+- [Flagship SUV PPF Experience](https://autoglowcare.in/packages/supreme): from ₹1,24,999, warranty 8 years on the PPF (AutoGlow Supreme)
+
+Final prices depend on the car and warranty chosen, and are confirmed at a free inspection.
 
 ## Optional
 
