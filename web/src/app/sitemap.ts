@@ -20,6 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {url: `${SITE_URL}/book-inspection`, lastModified: now, changeFrequency: 'yearly', priority: 0.8},
     {url: `${SITE_URL}/articles`, lastModified: now, changeFrequency: 'monthly', priority: 0.9},
     {url: `${SITE_URL}/packages/`, lastModified: now, changeFrequency: 'monthly', priority: 0.9},
+    {url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3},
+    {url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3},
     ...PACKAGES.map((p) => ({
       url: `${SITE_URL}/packages/${p.slug}`,
       lastModified: now,
