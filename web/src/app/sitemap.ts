@@ -1,8 +1,10 @@
 import type {MetadataRoute} from 'next'
 import {getArticleSlugs, getServiceSlugs} from '@/cms/queries'
 import {SITE_URL} from '@/lib/seo'
+import {PACKAGES} from '@/lib/packages'
 
-// Same URLs, priorities and change frequencies as the previous sitemap.
+// The previous sitemap's URLs, priorities and change frequencies, plus the package pages under /packages
+// (static pages served next to this app on the same domain).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, articles] = await Promise.all([
     getServiceSlugs(),
@@ -17,6 +19,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {url: `${SITE_URL}/locations`, lastModified: now, changeFrequency: 'yearly', priority: 0.7},
     {url: `${SITE_URL}/book-inspection`, lastModified: now, changeFrequency: 'yearly', priority: 0.8},
     {url: `${SITE_URL}/articles`, lastModified: now, changeFrequency: 'monthly', priority: 0.9},
+    {url: `${SITE_URL}/packages/`, lastModified: now, changeFrequency: 'monthly', priority: 0.9},
+    ...PACKAGES.map((p) => ({
+      url: `${SITE_URL}/packages/${p.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     ...services.map((slug) => ({
       url: `${SITE_URL}/services/${slug}`,
       lastModified: now,
