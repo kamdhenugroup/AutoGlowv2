@@ -56,7 +56,7 @@ export function Reveal() {
           io.unobserve(e.target)
         }
       },
-      {rootMargin: '0px 0px -8% 0px'},
+      {rootMargin: '0px 0px 20% 0px'},
     )
     const sort = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -66,7 +66,7 @@ export function Reveal() {
         const section = el.closest('section') ?? document.body
         const i = perSection.get(section) ?? 0
         perSection.set(section, i + 1)
-        el.style.setProperty('--rv-d', `${Math.min(i, 5) * 80}ms`)
+        el.style.setProperty('--rv-d', `${Math.min(i, 3) * 50}ms`)
         el.classList.add('rv')
         io.observe(el)
       }

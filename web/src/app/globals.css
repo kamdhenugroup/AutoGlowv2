@@ -104,13 +104,15 @@
   animation: settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Section entrances (components/Reveal.tsx). Without script nothing is hidden. */
+/* Section entrances (components/Reveal.tsx). Without script nothing is hidden. Parts start
+   moving just before they reach the screen and never start from fully invisible, so a fast
+   scroll never lands on an empty band. */
 .rv-on .rv {
-  opacity: 0;
-  transform: translateY(24px);
+  opacity: 0.15;
+  transform: translateY(14px);
   transition:
-    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0ms),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0ms);
+    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0ms),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0ms);
 }
 .rv-on .rv.rv-in {
   opacity: 1;
