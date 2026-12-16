@@ -8,6 +8,8 @@ import {getServicesPage, getSettings} from '@/lib/data'
 import {SITE_URL, jsonLd, social} from '@/lib/seo'
 import {Button} from '@/components/ui'
 import {YouTubeShort} from '@/components/YouTubeShort'
+import {ServicePackages} from '@/components/ServicePackages'
+import {packagesFor} from '@/lib/packages'
 
 type Props = {params: Promise<{slug: string}>}
 
@@ -38,6 +40,7 @@ export default async function ServicePage({params}: Props) {
   const [s, page, settings] = await Promise.all([getService(slug), getServicesPage(), getSettings()])
   if (!s) notFound()
   const d = page?.detail
+  const hasPackages = packagesFor(s.slug ?? '').length > 0 || s.slug === 'denting-and-painting'
   const src = imageSrc(s.image, s.legacyImageUrl, 2400)
   const cities = ['Ahmedabad', 'Kochi', 'Dubai', 'Abu Dhabi']
 
@@ -126,48 +129,54 @@ export default async function ServicePage({params}: Props) {
         </div>
       )}
 
-      <section className="wrap py-[clamp(72px,10vw,144px)]">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="text-[22px] font-medium lg:sticky lg:top-10">{d?.protocolLabel}</h2>
+      {s.body && s.body.length > 0 && (
+        <section className="wrap py-[clamp(72px,10vw,144px)]">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <h2 className="text-[22px] font-medium lg:sticky lg:top-10">{d?.protocolLabel}</h2>
+            </div>
+            <div className="space-y-6 lg:col-span-8">
+              {s.body?.map((p, i) => {
+                // Short paragraphs read as statements; longer ones as body copy.
+                const statement = p.length < 90 && !p.endsWith(':')
+                return statement ? (
+                  <p
+                    key={i}
+                    className={
+                      i === 0
+                        ? 'display text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
+                        : 'display pt-8 text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
+                    }
+                  >
+                    {p}
+                  </p>
+                ) : (
+                  <p
+                    key={i}
+                    className={
+                      p.endsWith(':')
+                        ? 'text-[18px] font-medium leading-[1.7] text-ink'
+                        : 'max-w-[680px] text-[18px] leading-[1.7] text-body'
+                    }
+                  >
+                    {p}
+                  </p>
+                )
+              })}
+            </div>
           </div>
-          <div className="space-y-6 lg:col-span-8">
-            {s.body?.map((p, i) => {
-              // Short paragraphs read as statements; longer ones as body copy.
-              const statement = p.length < 90 && !p.endsWith(':')
-              return statement ? (
-                <p
-                  key={i}
-                  className={
-                    i === 0
-                      ? 'display text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
-                      : 'display pt-8 text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
-                  }
-                >
-                  {p}
-                </p>
-              ) : (
-                <p
-                  key={i}
-                  className={
-                    p.endsWith(':') ? 'text-[18px] font-medium leading-[1.7] text-ink' : 'max-w-[680px] text-[18px] leading-[1.7] text-body'
-                  }
-                >
-                  {p}
-                </p>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      <ServicePackages serviceSlug={s.slug ?? ''} serviceTitle={s.title ?? ''} />
 
       {s.faqs && s.faqs.length > 0 && (
-        <section className="bg-mist py-[clamp(72px,10vw,144px)]">
+        <section className={hasPackages ? 'py-[clamp(72px,10vw,144px)]' : 'bg-mist py-[clamp(72px,10vw,144px)]'}>
           <div className="wrap grid gap-10 lg:grid-cols-12">
             <h2 className="display text-[clamp(24px,2.6vw,34px)] lg:col-span-4">{d?.faqHeading}</h2>
             <div className="space-y-2 lg:col-span-8">
               {s.faqs.map((f, i) => (
-                <details key={f._key} className="group rounded-sm bg-paper px-6" open={i === 0}>
+                <details key={f._key} className={`group rounded-sm px-6 ${hasPackages ? 'bg-mist' : 'bg-paper'}`} open={i === 0}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[18px] font-medium [&::-webkit-details-marker]:hidden">
                     {f.question}
                     <span aria-hidden="true" className="relative h-4 w-4 shrink-0">
@@ -183,19 +192,21 @@ export default async function ServicePage({params}: Props) {
         </section>
       )}
 
-      <section className="wrap py-[clamp(56px,7vw,96px)]">
-        <div className="grid gap-8 rounded-sm bg-mist p-[clamp(28px,4vw,56px)] lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <h2 className="display text-[clamp(24px,2.6vw,34px)]">{d?.ctaHeading}</h2>
-            <p className="mt-4 max-w-[560px] text-[18px] leading-relaxed text-body">{d?.ctaBody}</p>
+      {!hasPackages && (
+        <section className="wrap py-[clamp(56px,7vw,96px)]">
+          <div className="grid gap-8 rounded-sm bg-mist p-[clamp(28px,4vw,56px)] lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <h2 className="display text-[clamp(24px,2.6vw,34px)]">{d?.ctaHeading}</h2>
+              <p className="mt-4 max-w-[560px] text-[18px] leading-relaxed text-body">{d?.ctaBody}</p>
+            </div>
+            <div className="lg:col-span-4 lg:text-right">
+              <Button href="/book-inspection">
+                {d?.ctaButtonPrefix} {s.title}
+              </Button>
+            </div>
           </div>
-          <div className="lg:col-span-4 lg:text-right">
-            <Button href="/book-inspection">
-              {d?.ctaButtonPrefix} {s.title}
-            </Button>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {s.shortsUrls && s.shortsUrls.length > 0 && (
         <section className="wrap pb-[clamp(72px,10vw,144px)]">
