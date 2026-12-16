@@ -17,7 +17,8 @@ cd web && npm install && npm run dev                            # http://localho
 
 The site reads the CMS at `CMS_API_URL` (default `http://127.0.0.1:3004/api`) and images from
 `CMS_MEDIA_URL` (default `https://autoglowcare.in/uploads`, served by nginx from the CMS media folder).
-`REVALIDATE_SECRET` must match the CMS so edits refresh pages instantly. Form submissions need
+`REVALIDATE_SECRET` must match the CMS so edits refresh pages instantly. Customers who leave an email get
+a thank-you email from `CUSTOMER_EMAIL_FROM` (default `hello@autoglowcare.in`); its texts are in the CMS. Form submissions need
 `GOOGLE_SHEETS_WEBHOOK_URL` and `RESEND_API_KEY` in `web/.env.local` (never commit them).
 
 ## Content

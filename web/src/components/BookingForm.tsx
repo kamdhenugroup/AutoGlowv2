@@ -8,6 +8,8 @@ type Labels = {
   name?: string | null
   phone?: string | null
   phonePlaceholder?: string | null
+  email?: string | null
+  emailPlaceholder?: string | null
   city?: string | null
   cityPlaceholder?: string | null
   service?: string | null
@@ -73,6 +75,12 @@ export function BookingForm({labels: l, cities, services, error}: {labels: Label
           className={field}
         />
       </label>
+      {l?.email ? (
+        <label className={label}>
+          {l.email}
+          <input type="email" name="email" autoComplete="email" placeholder={l.emailPlaceholder ?? ''} className={field} />
+        </label>
+      ) : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={label}>
           {l?.city}

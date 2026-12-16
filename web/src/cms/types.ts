@@ -881,6 +881,16 @@ export type SETTINGS_QUERY_RESULT = {
     newsletterSuccess?: string
     genericError?: string
   } | null
+  autoReplies?: {
+    fromName?: string
+    replyTo?: string
+    bookingSubject?: string
+    bookingBody?: string
+    newsletterSubject?: string
+    newsletterBody?: string
+    buttonLabel?: string
+    signOff?: string
+  } | null
   defaultTitle: string | null
   defaultDescription: string | null
   defaultOgImageUrl: string | null
@@ -1210,6 +1220,8 @@ export type BOOK_QUERY_RESULT = {
     name?: string
     phone?: string
     phonePlaceholder?: string
+    email?: string
+    emailPlaceholder?: string
     city?: string
     cityPlaceholder?: string
     service?: string
