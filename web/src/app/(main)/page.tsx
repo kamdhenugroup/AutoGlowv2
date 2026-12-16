@@ -137,7 +137,7 @@ export default async function HomePage() {
                 <ul
                   key={copy}
                   aria-hidden={copy === 1 || undefined}
-                  className={`display flex shrink-0 gap-x-[clamp(32px,4vw,64px)] pr-[clamp(32px,4vw,64px)] text-[clamp(36px,4.8vw,68px)] whitespace-nowrap text-ink motion-reduce:flex-wrap motion-reduce:gap-y-2 motion-reduce:whitespace-normal ${copy === 1 ? 'motion-reduce:hidden' : ''}`}
+                  className={`display flex shrink-0 gap-x-[clamp(32px,4vw,64px)] pr-[clamp(32px,4vw,64px)] text-[clamp(26px,4.8vw,68px)] whitespace-nowrap text-ink motion-reduce:flex-wrap motion-reduce:gap-y-2 motion-reduce:whitespace-normal ${copy === 1 ? 'motion-reduce:hidden' : ''}`}
                 >
                   {brands.map((b) => (
                     <li key={b._id} className="flex items-center gap-[0.35em]">
@@ -158,12 +158,12 @@ export default async function HomePage() {
       {/* Our Discipline: every service as a list beside one large photo */}
       <section className="py-[clamp(72px,10vw,144px)]" aria-labelledby="services-heading">
         <div className="wrap">
-          <div className="mb-12 flex items-end justify-between gap-6 lg:mb-16">
+          <div className="mb-10 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 lg:mb-16">
             <h2 id="services-heading" className="display text-[clamp(36px,4.8vw,68px)]">
               {home.servicesHeading}
             </h2>
             {home.servicesLink?.href && (
-              <TextLink href={home.servicesLink.href} className="mb-2 shrink-0">
+              <TextLink href={home.servicesLink.href} className="shrink-0 sm:mb-2">
                 {home.servicesLink.label}
               </TextLink>
             )}
@@ -213,17 +213,17 @@ export default async function HomePage() {
       )}
       {/* Studios */}
       <Section tone="mist">
-        <div className="flex items-end justify-between gap-6">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
           <h2 className="display text-[clamp(36px,4.8vw,68px)]">{home.studiosHeading}</h2>
           {home.studiosLink?.href && (
-            <TextLink href={home.studiosLink.href} className="mb-2">
+            <TextLink href={home.studiosLink.href} className="sm:mb-2">
               {home.studiosLink.label}
             </TextLink>
           )}
         </div>
-        <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto [margin-inline:calc(-1*clamp(20px,5.5vw,80px))] [padding-inline:clamp(20px,5.5vw,80px)] [scroll-padding-inline:clamp(20px,5.5vw,80px)] sm:mx-0 sm:mt-14 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {locations.map((l) => (
-            <StudioCard key={l._id} l={l} whatsappLabel={settings.stickyBar?.whatsappLabel ?? 'WhatsApp'} />
+            <StudioCard key={l._id} l={l} className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-auto sm:max-w-none" whatsappLabel={settings.stickyBar?.whatsappLabel ?? 'WhatsApp'} />
           ))}
         </div>
       </Section>

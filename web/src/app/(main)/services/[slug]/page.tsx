@@ -9,6 +9,7 @@ import {SITE_URL, jsonLd, social} from '@/lib/seo'
 import {Button} from '@/components/ui'
 import {YouTubeShort} from '@/components/YouTubeShort'
 import {ServicePackages} from '@/components/ServicePackages'
+import {ReadMore} from '@/components/ReadMore'
 import {packagesFor} from '@/lib/packages'
 
 type Props = {params: Promise<{slug: string}>}
@@ -109,7 +110,7 @@ export default async function ServicePage({params}: Props) {
                 </p>
               )}
             </div>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="btn-row mt-8">
               <Button href="/book-inspection">
                 {d?.ctaButtonPrefix} {s.title}
               </Button>
@@ -129,13 +130,17 @@ export default async function ServicePage({params}: Props) {
         </div>
       )}
 
+      <ServicePackages serviceSlug={s.slug ?? ''} serviceTitle={s.title ?? ''} />
+
       {s.body && s.body.length > 0 && (
         <section className="wrap py-[clamp(72px,10vw,144px)]">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <h2 className="text-[22px] font-medium lg:sticky lg:top-10">{d?.protocolLabel}</h2>
             </div>
-            <div className="space-y-6 lg:col-span-8">
+            <div className="lg:col-span-8">
+              <ReadMore>
+              <div className="space-y-6">
               {s.body?.map((p, i) => {
                 // Short paragraphs read as statements; longer ones as body copy.
                 const statement = p.length < 90 && !p.endsWith(':')
@@ -163,20 +168,20 @@ export default async function ServicePage({params}: Props) {
                   </p>
                 )
               })}
+              </div>
+              </ReadMore>
             </div>
           </div>
         </section>
       )}
 
-      <ServicePackages serviceSlug={s.slug ?? ''} serviceTitle={s.title ?? ''} />
-
       {s.faqs && s.faqs.length > 0 && (
-        <section className={hasPackages ? 'py-[clamp(72px,10vw,144px)]' : 'bg-mist py-[clamp(72px,10vw,144px)]'}>
+        <section className="bg-mist py-[clamp(72px,10vw,144px)]">
           <div className="wrap grid gap-10 lg:grid-cols-12">
             <h2 className="display text-[clamp(24px,2.6vw,34px)] lg:col-span-4">{d?.faqHeading}</h2>
             <div className="space-y-2 lg:col-span-8">
               {s.faqs.map((f, i) => (
-                <details key={f._key} className={`group rounded-sm px-6 ${hasPackages ? 'bg-mist' : 'bg-paper'}`} open={i === 0}>
+                <details key={f._key} className="group rounded-sm bg-paper px-6" open={i === 0}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[18px] font-medium [&::-webkit-details-marker]:hidden">
                     {f.question}
                     <span aria-hidden="true" className="relative h-4 w-4 shrink-0">

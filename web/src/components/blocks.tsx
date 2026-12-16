@@ -44,7 +44,7 @@ function indianPhone(n?: string | null) {
 export function StudioCard({l, className, whatsappLabel}: {l: Location; className?: string; whatsappLabel?: string}) {
   const whatsappHref = whatsappUrl(l.whatsapp ?? '')
   return (
-    <article className={cn('row-span-4 grid gap-5 rounded-sm bg-paper p-7 sm:grid-rows-subgrid xl:p-8', className)}>
+    <article className={cn('relative row-span-4 grid gap-5 rounded-sm bg-paper p-7 sm:grid-rows-subgrid xl:p-8', className)}>
       <div>
         <h3 className="display text-[clamp(24px,2.2vw,30px)] leading-[1.08] tracking-[-0.02em]">{l.title}</h3>
         <p className="mt-2 text-[15px] text-muted">
@@ -102,8 +102,8 @@ export function Stats({
       {stats.map((s) => (
         <div key={s._key}>
           <dt className="sr-only">{s.label}</dt>
-          <dd className="display text-[clamp(36px,4.8vw,68px)]">{`${s.value ?? ''}${s.suffix ?? ''}`}</dd>
-          <dd className="mt-2 text-[15px] leading-snug text-muted">{s.label}</dd>
+          <dd className="display text-[clamp(30px,4.8vw,68px)]">{`${s.value ?? ''}${s.suffix ?? ''}`}</dd>
+          <dd className="mt-2 text-[13px] leading-snug text-muted sm:text-[15px]">{s.label}</dd>
         </div>
       ))}
     </dl>

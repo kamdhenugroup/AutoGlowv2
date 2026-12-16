@@ -90,16 +90,19 @@ export function ServicesIndex({services}: {services: IndexService[]}) {
         </div>
       </div>
 
-      {/* Phones and tablets */}
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:hidden">
+      {/* Phones and tablets: a compact list, photo on the left */}
+      <ul className="border-t border-line lg:hidden">
         {services.map((s) => (
-          <li key={s.id}>
-            <Link href={`/services/${s.slug}`} className="group block">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-mist">
-                {s.src && <Image src={s.src} alt={s.alt} fill sizes="(min-width: 640px) 33vw, 50vw" className="object-cover" />}
-              </div>
-              <h3 className="mt-3 text-[17px] leading-snug font-medium">{s.title}</h3>
-              <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-body">{s.oneLiner}</p>
+          <li key={s.id} className="border-b border-line">
+            <Link href={`/services/${s.slug}`} className="grid grid-cols-[72px_1fr_auto] items-center gap-4 py-3.5">
+              <span className="relative aspect-square overflow-hidden rounded-sm bg-mist">
+                {s.src && <Image src={s.src} alt="" fill sizes="72px" className="object-cover" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[17px] leading-snug font-medium text-ink">{s.title}</span>
+                <span className="mt-0.5 block truncate text-[14px] text-muted">{s.oneLiner}</span>
+              </span>
+              <ArrowUpRight size={18} aria-hidden="true" className="text-muted" />
             </Link>
           </li>
         ))}

@@ -18,7 +18,7 @@ export async function FinalCta() {
             {c.heading}
           </h2>
           <p className="mt-6 max-w-[520px] text-[18px] leading-relaxed text-[#c9d0db]">{c.body}</p>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="btn-row mt-10">
             {c.primary?.href && (
               <Button href={c.primary.href} variant="onImage">
                 {c.primary.label}

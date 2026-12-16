@@ -90,7 +90,7 @@ export default async function LocationsPage() {
                     </div>
                   )}
                 </dl>
-                <div className="mt-8 flex flex-wrap gap-3">
+                <div className="btn-row mt-8">
                   {l.whatsappHref && (
                     <a
                       href={l.whatsappHref}
@@ -124,7 +124,7 @@ export default async function LocationsPage() {
                   )}
                 </div>
               </div>
-              <div className="lg:col-span-7">{l.embedUrl && <MapEmbed src={l.embedUrl} title={l.title ?? ''} />}</div>
+              <div className="max-md:hidden lg:col-span-7">{l.embedUrl && <MapEmbed src={l.embedUrl} title={l.title ?? ''} />}</div>
             </li>
           ))}
         </ul>

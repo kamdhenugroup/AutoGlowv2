@@ -84,6 +84,29 @@
   }
 }
 
+/* A row of buttons. On phones the buttons fill the width so they line up: one or two stack,
+   three or more put the first on its own line and pair the rest. */
+@utility btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  @media (width < 40rem) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    & > * {
+      width: 100%;
+      justify-content: center;
+      padding-inline: 12px;
+    }
+    & > :only-child,
+    & > :first-child:nth-last-child(2),
+    & > :first-child:nth-last-child(2) ~ *,
+    & > :first-child:nth-last-child(n + 3) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
