@@ -1,13 +1,9 @@
 import 'server-only'
+import {type EmailBlock, type EmailFooter, esc, renderEmail, renderText} from './email-template'
 
 /** Shared server-side helpers for form submissions. Never exported as server actions. */
 
-export const esc = (v: unknown) =>
-  String(v ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+export {esc}
 
 /** Date and time in India, as the team reads it. */
 export const nowIST = () => new Date().toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'})
@@ -64,60 +60,48 @@ export function fill(template: string, values: Record<string, string>) {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => values[k] || (k === 'name' ? 'there' : ''))
 }
 
-type Confirmation = {
+/** "2026-12-20" -> "Sun, 20 Dec 2026"; anything else is returned as typed. */
+export function prettyDate(v: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v
+  const d = new Date(`${v}T12:00:00+05:30`)
+  return d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'})
+}
+
+/** Short reference the customer and the team can both quote, e.g. AG-K4F2Q9. */
+export function reference() {
+  const n =
+    Date.now().toString(36).slice(-4) +
+    Math.floor(Math.random() * 36 ** 2)
+      .toString(36)
+      .padStart(2, '0')
+  return `AG-${n.toUpperCase()}`
+}
+
+/**
+ * The thank-you email a customer gets after a form (layout in lib/email-template.ts). Sent from
+ * CUSTOMER_EMAIL_FROM on the verified domain; a failure here never fails the form, because the
+ * lead itself already reached the team.
+ */
+export async function sendConfirmation(c: {
   to: string
   fromName: string
   replyTo: string
   subject: string
-  body: string
-  details?: [string, string][]
-  button?: {label: string; href: string}
+  preheader: string
+  heading: string
+  blocks: EmailBlock[]
   signOff: string
-}
-
-/**
- * The thank-you email a customer gets after a form. Texts come from the CMS (Site settings →
- * Thank-you emails). Sent from CUSTOMER_EMAIL_FROM on the verified domain; a failure here never
- * fails the form, because the lead itself already reached the team.
- */
-export async function sendConfirmation(c: Confirmation): Promise<boolean> {
+  footer: EmailFooter
+}): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
   const address = process.env.CUSTOMER_EMAIL_FROM || 'hello@autoglowcare.in'
-  if (!key || !c.subject || !c.body) return false
-  const paragraphs = c.body
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#18243a">${esc(p)}</p>`)
-    .join('')
-  const details = (c.details ?? []).filter(([, v]) => v)
-  const table = details.length
-    ? `<table cellpadding="0" cellspacing="0" style="width:100%;margin:8px 0 24px;border-top:1px solid #dde0e5;font-size:15px">${details
-        .map(
-          ([k, v]) =>
-            `<tr><td style="padding:10px 0;color:#556070;width:150px;border-bottom:1px solid #dde0e5">${esc(k)}</td><td style="padding:10px 0;color:#031533;border-bottom:1px solid #dde0e5">${esc(v)}</td></tr>`,
-        )
-        .join('')}</table>`
-    : ''
-  const button = c.button?.href
-    ? `<p style="margin:8px 0 24px"><a href="${esc(c.button.href)}" style="display:inline-block;background:#031533;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 24px;border-radius:2px">${esc(c.button.label)}</a></p>`
-    : ''
-  const html = `<!doctype html><html><body style="margin:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f3f5;padding:32px 16px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
-<tr><td style="background:#031533;padding:24px 32px"><img src="https://autoglowcare.in/autoglow-logo.png" width="180" alt="AutoGlow" style="display:block;border:0;height:auto"></td></tr>
-<tr><td style="padding:32px">${paragraphs}${table}${button}<p style="margin:24px 0 0;font-size:16px;color:#031533;font-weight:600">${esc(c.signOff)}</p></td></tr>
-<tr><td style="padding:20px 32px;border-top:1px solid #dde0e5;font-size:13px;color:#556070">AutoGlow · <a href="https://autoglowcare.in" style="color:#556070">autoglowcare.in</a><br>You are receiving this because you contacted us through our website.</td></tr>
-</table></td></tr></table></body></html>`
-  const text = [c.body, ...details.map(([k, v]) => `${k}: ${v}`), c.button?.href ? `${c.button.label}: ${c.button.href}` : '', c.signOff]
-    .filter(Boolean)
-    .join('\n\n')
+  if (!key || !c.subject) return false
   return resend(key, {
     from: `${c.fromName || 'AutoGlow India'} <${address}>`,
     to: c.to,
     subject: c.subject,
-    html,
-    text,
+    html: renderEmail(c),
+    text: renderText(c.heading, c.blocks, c.signOff),
     ...(c.replyTo ? {reply_to: c.replyTo} : {}),
   })
 }
