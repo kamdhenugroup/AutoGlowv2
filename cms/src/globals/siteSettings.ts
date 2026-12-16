@@ -1,12 +1,13 @@
 import type { GlobalConfig } from 'payload'
 import { features, group, image, link, links, str, strings, txt } from '../fields/shared'
+import { isAdmin } from '../access'
 import { revalidateGlobal } from '../hooks/revalidate'
 
 export const siteSettings: GlobalConfig = {
   slug: 'siteSettings',
   label: 'Site settings',
   admin: { group: 'Settings' },
-  access: { read: () => true },
+  access: { read: () => true, update: isAdmin },
   hooks: { afterChange: [revalidateGlobal('siteSettings')] },
   fields: [
     {
@@ -112,6 +113,35 @@ export const siteSettings: GlobalConfig = {
             str('creditText'),
             link('creditLink', 'Credit link'),
             str('statusBadgeUrl', 'Status badge image URL'),
+          ],
+        },
+        {
+          label: 'Thank-you emails',
+          description:
+            'Sent automatically to people who fill in a form and leave their email. You can use {name}, {service}, {city}, {date} and {phone}; empty parts are left out.',
+          fields: [
+            group('autoReplies', 'Thank-you emails', [
+              str('fromName', 'Sender name', {
+                admin: { description: 'For example "AutoGlow India".' },
+              }),
+              str('replyTo', 'Replies go to', {
+                admin: {
+                  description: 'Where customer replies land, for example info@autoglowcare.in.',
+                },
+              }),
+              str('bookingSubject', 'Booking: subject'),
+              txt('bookingBody', 'Booking: message', {
+                admin: { description: 'One paragraph per line break.' },
+              }),
+              str('newsletterSubject', 'Newsletter: subject'),
+              txt('newsletterBody', 'Newsletter: message'),
+              str('buttonLabel', 'Button label', {
+                admin: { description: 'Opens WhatsApp, for example "Chat on WhatsApp".' },
+              }),
+              str('signOff', 'Sign-off', {
+                admin: { description: 'For example "Team AutoGlow India".' },
+              }),
+            ]),
           ],
         },
         {

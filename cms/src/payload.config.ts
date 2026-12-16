@@ -1,4 +1,5 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { resendAdapter } from '@payloadcms/email-resend'
 import path from 'path'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
@@ -22,9 +23,30 @@ export default buildConfig({
   serverURL: process.env.CMS_URL || '',
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' | AutoGlow CMS' },
+    theme: 'light',
+    meta: {
+      titleSuffix: ' | AutoGlow CMS',
+      description: 'Content editor for autoglowcare.in',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/icon.svg' }],
+      openGraph: { siteName: 'AutoGlow CMS', title: 'AutoGlow CMS' },
+    },
+    components: {
+      graphics: { Logo: '/components/Logo', Icon: '/components/Icon' },
+      beforeLogin: ['/components/BeforeLogin'],
+      afterNavLinks: ['/components/VisitSite'],
+    },
     importMap: { baseDir: path.resolve(dirname) },
   },
+  // Password resets and new-account emails, sent through Resend from the verified domain.
+  ...(process.env.RESEND_API_KEY
+    ? {
+        email: resendAdapter({
+          defaultFromAddress: process.env.CMS_EMAIL_FROM || 'cms@autoglowcare.in',
+          defaultFromName: 'AutoGlow CMS',
+          apiKey: process.env.RESEND_API_KEY,
+        }),
+      }
+    : {}),
   collections: [Services, Articles, Locations, Brands, Media, Users],
   globals: [siteSettings, ...pageGlobals],
   editor: richTextEditor,

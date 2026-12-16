@@ -1,0 +1,44 @@
+// AutoGlow brand on the CMS: ink navy, logo red, Mona Sans.
+@import url('https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-body: 'Mona Sans', ui-sans-serif, system-ui, sans-serif;
+  --theme-success-500: #031533;
+  --theme-success-550: #0b2550;
+  --theme-success-600: #0b2550;
+}
+
+html[data-theme='light'] {
+  --theme-bg: #ffffff;
+  --theme-text: #031533;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f2f3f5;
+  --theme-elevation-100: #e8eaee;
+  --theme-elevation-150: #dde0e5;
+  --theme-elevation-200: #c5cad2;
+  --theme-elevation-800: #18243a;
+  --theme-elevation-900: #0b1a33;
+  --theme-elevation-1000: #031533;
+}
+
+.btn--style-primary {
+  background-color: #031533;
+  color: #ffffff;
+  &:hover {
+    background-color: #0b2550;
+  }
+}
+
+a {
+  color: inherit;
+}
+
+.template-minimal .graphic-logo,
+.login__brand img {
+  max-width: 260px;
+}
+
+::selection {
+  background: #cd2b34;
+  color: #ffffff;
+}
