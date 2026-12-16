@@ -31,6 +31,12 @@ export function ServiceCardItem({s, sizes, className, rail}: {s: ServiceCard; si
   )
 }
 
+/** 9825020746 -> +91 98250 20746; anything else is shown as given. */
+function indianPhone(n?: string | null) {
+  const d = (n ?? '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '')
+  return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : (n ?? '')
+}
+
 /**
  * One studio. Cards share rows with their neighbours (CSS subgrid), so names, addresses, hours
  * and contacts line up across the grid whatever their length.
@@ -57,7 +63,7 @@ export function StudioCard({l, className, whatsappLabel}: {l: Location; classNam
         {l.phone && (
           <a href={`tel:+91${l.phone}`} className="inline-flex items-center gap-2.5">
             <Phone size={16} aria-hidden="true" />
-            <span className="link-underline">Call: {l.phone}</span>
+            <span className="link-underline">Call {indianPhone(l.phone)}</span>
           </a>
         )}
         {l.website && (
@@ -70,7 +76,7 @@ export function StudioCard({l, className, whatsappLabel}: {l: Location; classNam
         {whatsappHref ? (
           <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5">
             <WhatsAppIcon size={16} />
-            <span className="link-underline">WA: {l.whatsapp}</span>
+            <span className="link-underline">WhatsApp {indianPhone(l.whatsapp)}</span>
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         ) : (
