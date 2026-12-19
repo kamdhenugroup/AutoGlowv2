@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import GithubSlugger from 'github-slugger'
-import {PortableText, type PortableTextBlock, type PortableTextComponents} from 'next-sanity'
-import {urlFor} from '@/sanity/image'
+import {PortableText, type PortableTextBlock, type PortableTextComponents} from '@portabletext/react'
+import {imageSrc} from '@/cms/image'
 import {SmartLink} from './ui'
 
 type Block = PortableTextBlock & {style?: string; children?: {text?: string}[]}
@@ -85,7 +85,7 @@ export function RichText({value, variant = 'article'}: {value: Block[]; variant?
         v?.asset ? (
           <figure className="my-4">
             <Image
-              src={urlFor(v).width(1600).url()}
+              src={imageSrc(v)!}
               alt={v.alt ?? ''}
               width={1600}
               height={1000}

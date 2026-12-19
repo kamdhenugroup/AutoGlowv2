@@ -4,7 +4,7 @@ import Link from 'next/link'
 import {usePathname} from 'next/navigation'
 import {useEffect, useRef, useState} from 'react'
 import {Logo} from './Logo'
-import {ActionIcon, buttonClass, cn} from './ui'
+import {ActionIcon, SiteLink, buttonClass, cn} from './ui'
 import {getLenis} from './fx/ScrollFx'
 
 type NavLink = {_key: string; label: string | null; href: string | null}
@@ -62,7 +62,7 @@ export function Header({nav, cta}: {nav: NavLink[]; cta: {label: string | null; 
               const active = pathname === l.href || pathname.startsWith(`${l.href}/`)
               return (
                 <li key={l._key}>
-                  <Link
+                  <SiteLink
                     href={l.href!}
                     aria-current={active ? 'page' : undefined}
                     data-scramble
@@ -73,7 +73,7 @@ export function Header({nav, cta}: {nav: NavLink[]; cta: {label: string | null; 
                     )}
                   >
                     {l.label}
-                  </Link>
+                  </SiteLink>
                 </li>
               )
             })}
@@ -126,14 +126,14 @@ export function Header({nav, cta}: {nav: NavLink[]; cta: {label: string | null; 
           <ul>
             {nav.map((l, i) => (
               <li key={l._key} className="overflow-hidden">
-                <Link
+                <SiteLink
                   href={l.href ?? '/'}
                   className="menu-item display block py-3 text-[clamp(36px,10vw,56px)] text-ink"
                   style={{transitionDelay: open ? `${180 + i * 55}ms` : '0ms'}}
                   aria-current={pathname === l.href ? 'page' : undefined}
                 >
                   {l.label}
-                </Link>
+                </SiteLink>
               </li>
             ))}
           </ul>

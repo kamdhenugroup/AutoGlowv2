@@ -3,6 +3,7 @@
 import {useState, useTransition} from 'react'
 import {toast} from 'sonner'
 import {submitNewsletter} from '@/app/actions'
+import {trackEvent} from '@/lib/track'
 
 export function NewsletterForm({
   placeholder,
@@ -27,6 +28,7 @@ export function NewsletterForm({
         start(async () => {
           const r = await submitNewsletter(fd)
           if (r.success) {
+            trackEvent('sign_up', {method: 'newsletter'})
             toast.success(success)
             ;(document.getElementById('newsletter-form') as HTMLFormElement | null)?.reset()
             setMore(false)

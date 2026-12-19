@@ -2,58 +2,13 @@ import type {Settings} from '@/lib/data'
 import {Logo} from './Logo'
 import {NewsletterForm} from './NewsletterForm'
 import {ManageCookiesButton} from './CookieConsent'
-import {SmartLink, buttonClass} from './ui'
+import {SmartLink} from './ui'
 import {AsciiWordmark} from './fx/AsciiWordmark'
 import {InstagramIcon, Mail, YouTubeIcon} from './icons'
 
 export function Footer({s}: {s: Settings}) {
-  const ask = s.askAi
-  const contact = s.contactPrompt
   return (
     <footer className="bg-paper">
-      {/* Ask AI About Us and Need more information?, as one band */}
-      {(ask || contact) && (
-        <section className="bg-mist">
-          <div className="wrap grid gap-14 py-[clamp(64px,8vw,112px)] lg:grid-cols-2 lg:gap-20">
-            {ask && (
-              <div>
-                <h2 className="display text-[clamp(24px,2.6vw,34px)]">{ask.heading}</h2>
-                <p className="mt-4 max-w-[520px] text-[18px] leading-relaxed text-body">{ask.body}</p>
-                <ul className="mt-8 flex flex-wrap gap-2">
-                  {ask.providers?.map((p) => (
-                    <li key={p._key}>
-                      <a
-                        href={`${p.urlPrefix}${encodeURIComponent(ask.prompt ?? '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={buttonClass('quiet', 'h-11 px-5')}
-                      >
-                        {p.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {contact && (
-              <div>
-                <h2 className="display text-[clamp(24px,2.6vw,34px)]">{contact.heading}</h2>
-                <p className="mt-4 max-w-[520px] text-[18px] leading-relaxed text-body">{contact.body}</p>
-                <ul className="mt-8 flex flex-wrap gap-2">
-                  {contact.links?.map((l, i) => (
-                    <li key={l._key}>
-                      <SmartLink href={l.href ?? '/'} className={buttonClass(i === 0 ? 'primary' : 'quiet', 'h-11 px-5')}>
-                        {l.label}
-                      </SmartLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
       <div className="wrap pt-16 pb-10 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
@@ -95,7 +50,7 @@ export function Footer({s}: {s: Settings}) {
           </div>
         </div>
 
-        <div className="mt-20 flex flex-col gap-6 text-[15px] text-muted lg:flex-row lg:items-end lg:justify-between">
+        <div className="mt-14 flex flex-col gap-6 text-[15px] text-muted lg:mt-20 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-3">
             <span>
               {s.copyright} {s.companyLine}

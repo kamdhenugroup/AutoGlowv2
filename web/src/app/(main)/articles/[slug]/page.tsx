@@ -2,20 +2,19 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {ARTICLE_QUERY, ARTICLE_SLUGS_QUERY, ARTICLES_PAGE_QUERY} from '@/sanity/queries'
-import {imageSrc} from '@/sanity/image'
+import {getArticle as fetchArticle, getArticleSlugs, getArticlesPage} from '@/cms/queries'
+import {imageSrc} from '@/cms/image'
 import {longDate} from '@/lib/format'
-import {SITE_URL, social} from '@/lib/seo'
+import {SITE_URL, jsonLd, social} from '@/lib/seo'
 import {RichText, headingIds} from '@/components/RichText'
 import {ShareArticle, TableOfContents} from '@/components/ArticleAside'
 
 type Props = {params: Promise<{slug: string}>}
 
-const getArticle = (slug: string) => sanityFetch({query: ARTICLE_QUERY, params: {slug}, tags: ['article', `article:${slug}`]})
+const getArticle = (slug: string) => fetchArticle(slug)
 
 export async function generateStaticParams() {
-  const items = await sanityFetch({query: ARTICLE_SLUGS_QUERY, tags: ['article']})
+  const items = await getArticleSlugs()
   return items.map((a) => ({slug: a.slug}))
 }
 export const dynamicParams = false
@@ -27,6 +26,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   return {
     title: `${a.title} | AutoGlow Articles`,
     description: a.description ?? undefined,
+    alternates: {canonical: `/articles/${slug}`},
     ...(await social({
       path: `/articles/${slug}`,
       title: a.title,
@@ -40,14 +40,38 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function ArticlePage({params}: Props) {
   const {slug} = await params
-  const [a, page] = await Promise.all([getArticle(slug), sanityFetch({query: ARTICLES_PAGE_QUERY, tags: ['articlesPage']})])
+  const [a, page] = await Promise.all([getArticle(slug), getArticlesPage()])
   if (!a) notFound()
   const body = (a.body ?? []) as Parameters<typeof RichText>[0]['value']
   const {toc} = headingIds(body)
   const cover = imageSrc(a.coverImage, a.legacyCoverImageUrl, 2400)
+  const url = `${SITE_URL}/articles/${slug}`
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: a.title,
+    description: a.description ?? undefined,
+    datePublished: a.date ?? undefined,
+    image: cover ? (cover.startsWith('http') ? cover : `${SITE_URL}${cover}`) : undefined,
+    author: a.author ? {'@type': 'Person', name: a.author} : {'@type': 'Organization', name: 'AutoGlow'},
+    publisher: {'@type': 'Organization', name: 'AutoGlow', logo: {'@type': 'ImageObject', url: `${SITE_URL}/apple-icon.png`}},
+    mainEntityOfPage: {'@type': 'WebPage', '@id': url},
+    articleSection: a.category ?? undefined,
+  }
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL},
+      {'@type': 'ListItem', position: 2, name: 'Articles', item: `${SITE_URL}/articles`},
+      {'@type': 'ListItem', position: 3, name: a.title, item: url},
+    ],
+  }
 
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(articleLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbs)} />
       <header className="wrap pt-[clamp(48px,6vw,88px)]">
         <Link href="/articles" className="text-[15px] text-muted hover:text-ink">
           {page?.backLabel}

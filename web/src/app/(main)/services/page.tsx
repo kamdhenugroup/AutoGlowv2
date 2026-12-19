@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type {Metadata} from 'next'
 import {getServices, getServicesPage} from '@/lib/data'
-import {imageSrc} from '@/sanity/image'
+import {imageSrc} from '@/cms/image'
 import {pageMetadata} from '@/lib/seo'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,35 +26,35 @@ export default async function ServicesPage() {
             const src = imageSrc(s.image, s.legacyImageUrl, 900)
             return (
               <li key={s._id} className="rounded-sm bg-mist transition-colors hover:bg-[#e9ebee]">
-                <Link href={`/services/${s.slug}`} className="group grid items-center gap-6 p-4 md:grid-cols-12 md:gap-8 md:p-5">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-mist md:col-span-3">
+                <Link href={`/services/${s.slug}`} className="group grid grid-cols-[96px_1fr] items-center gap-x-4 gap-y-1 p-3 md:grid-cols-12 md:gap-8 md:p-5">
+                  <div className="relative row-span-2 aspect-square overflow-hidden rounded-sm bg-mist md:col-span-3 md:row-span-1 md:aspect-[4/3]">
                     {src && (
                       <Image
                         src={src}
                         alt={s.image?.alt || s.title || ''}
                         fill
-                        sizes="(min-width: 768px) 25vw, 100vw"
+                        sizes="(min-width: 768px) 25vw, 96px"
                         priority={i === 0}
                         className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                     )}
                   </div>
-                  <div className="md:col-span-6">
-                    <h2 className="display text-[clamp(24px,2.6vw,34px)] tracking-[-0.025em]">{s.title}</h2>
-                    <p className="mt-3 max-w-[520px] text-[18px] leading-relaxed text-body">{s.oneLiner}</p>
+                  <div className="self-end md:col-span-6 md:self-auto">
+                    <h2 className="display text-[21px] leading-tight tracking-[-0.02em] md:text-[clamp(24px,2.6vw,34px)] md:tracking-[-0.025em]">{s.title}</h2>
+                    <p className="mt-1 line-clamp-2 max-w-[520px] text-[14px] leading-snug text-body md:mt-3 md:line-clamp-none md:text-[18px] md:leading-relaxed">{s.oneLiner}</p>
                     {s.isGlanzPro && (
-                      <span className="mt-4 inline-block rounded-full bg-paper px-3 py-1 text-[15px] font-medium">
+                      <span className="mt-4 inline-block rounded-full bg-paper px-3 py-1 text-[15px] font-medium max-md:hidden">
                         {page?.glanzProBadge}
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-col gap-4 md:col-span-3 md:items-end md:text-right">
+                  <div className="col-start-2 flex flex-col gap-4 self-start md:col-span-3 md:col-start-auto md:items-end md:self-auto md:text-right">
                     {s.warranty && (
-                      <p className="text-[15px] text-muted">
+                      <p className="text-[13px] text-muted md:text-[15px]">
                         {page?.warrantyLabel} <span className="text-ink">{s.warranty}</span>
                       </p>
                     )}
-                    <span className="link-underline text-[18px] font-medium">{page?.exploreLabel}</span>
+                    <span className="link-underline text-[18px] font-medium max-md:hidden">{page?.exploreLabel}</span>
                   </div>
                 </Link>
               </li>

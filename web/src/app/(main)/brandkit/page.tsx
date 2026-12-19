@@ -1,12 +1,10 @@
 import Image from 'next/image'
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {BRANDKIT_QUERY} from '@/sanity/queries'
-import {urlFor} from '@/sanity/image'
+import {getBrandkitPage} from '@/cms/queries'
 import {pageMetadata} from '@/lib/seo'
 import {cn, Eyebrow, Section} from '@/components/ui'
 
-const getPage = () => sanityFetch({query: BRANDKIT_QUERY, tags: ['brandkitPage']})
+const getPage = () => getBrandkitPage()
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPage())?.seo, '/brandkit')
@@ -73,8 +71,8 @@ export default async function BrandKitPage() {
             {p.logos.map((l) => {
               const asset = l.image?.asset
               const svg = asset?.url?.endsWith('.svg')
-              const dims = asset?.metadata?.dimensions
-              const src = svg ? asset?.url : l.image ? urlFor(l.image).width(900).url() : null
+              const dims = asset
+              const src = asset?.url ?? null
               return (
                 <li key={l._key} className="flex flex-col">
                   <div className={cn('grid aspect-[4/3] place-items-center rounded-sm p-10', TILE[l.tone ?? 'white'])}>

@@ -1,23 +1,31 @@
+import {timingSafeEqual} from 'node:crypto'
 import {revalidateTag} from 'next/cache'
 import {NextResponse, type NextRequest} from 'next/server'
-import {parseBody} from 'next-sanity/webhook'
 
 /**
- * Sanity webhook target. Configure in Sanity Manage → API → Webhooks:
- *   URL:        https://<site>/api/revalidate
- *   Trigger:    create, update, delete
- *   Projection: {"tags": [_type, _type + ":" + slug.current]}
- *   Secret:     same value as SANITY_REVALIDATE_SECRET
+ * Called by the CMS (cms/src/hooks/revalidate.ts) after every edit, with the cache tags of the
+ * changed content. Only requests carrying REVALIDATE_SECRET are accepted.
  */
+function authorised(req: NextRequest) {
+  const secret = process.env.REVALIDATE_SECRET
+  const given = req.headers.get('x-revalidate-secret')
+  if (!secret || !given) return false
+  const a = Buffer.from(given)
+  const b = Buffer.from(secret)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
 export async function POST(req: NextRequest) {
+  if (!authorised(req)) return new Response('Unauthorized', {status: 401})
   try {
-    const {isValidSignature, body} = await parseBody<{tags?: string[]}>(req, process.env.SANITY_REVALIDATE_SECRET, true)
-    if (!isValidSignature) return new Response('Invalid signature', {status: 401})
-    const tags = (body?.tags ?? []).filter((t) => typeof t === 'string' && !t.endsWith(':null'))
+    const body = (await req.json()) as {tags?: unknown}
+    const tags = (Array.isArray(body.tags) ? body.tags : []).filter(
+      (t): t is string => typeof t === 'string' && /^[A-Za-z0-9:_-]{1,120}$/.test(t),
+    )
     if (!tags.length) return new Response('Missing tags', {status: 400})
     tags.forEach((t) => revalidateTag(t, 'max'))
     return NextResponse.json({revalidated: tags})
-  } catch (err) {
-    return new Response((err as Error).message, {status: 500})
+  } catch {
+    return new Response('Bad request', {status: 400})
   }
 }

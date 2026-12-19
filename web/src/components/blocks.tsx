@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type {Location, ServiceCard} from '@/lib/data'
-import {imageSrc} from '@/sanity/image'
+import {imageSrc} from '@/cms/image'
 import {whatsappUrl} from '@/lib/whatsapp'
 import {cn} from './ui'
 import {Clock, Globe, MapPin, Phone, WhatsAppIcon} from './icons'
@@ -31,6 +31,12 @@ export function ServiceCardItem({s, sizes, className, rail}: {s: ServiceCard; si
   )
 }
 
+/** 9825020746 -> +91 98250 20746; anything else is shown as given. */
+function indianPhone(n?: string | null) {
+  const d = (n ?? '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '')
+  return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : (n ?? '')
+}
+
 /**
  * One studio. Cards share rows with their neighbours (CSS subgrid), so names, addresses, hours
  * and contacts line up across the grid whatever their length.
@@ -38,7 +44,7 @@ export function ServiceCardItem({s, sizes, className, rail}: {s: ServiceCard; si
 export function StudioCard({l, className, whatsappLabel}: {l: Location; className?: string; whatsappLabel?: string}) {
   const whatsappHref = whatsappUrl(l.whatsapp ?? '')
   return (
-    <article className={cn('row-span-4 grid gap-5 rounded-sm bg-paper p-7 sm:grid-rows-subgrid xl:p-8', className)}>
+    <article className={cn('relative row-span-4 grid gap-5 rounded-sm bg-paper p-7 sm:grid-rows-subgrid xl:p-8', className)}>
       <div>
         <h3 className="display text-[clamp(24px,2.2vw,30px)] leading-[1.08] tracking-[-0.02em]">{l.title}</h3>
         <p className="mt-2 text-[15px] text-muted">
@@ -57,7 +63,7 @@ export function StudioCard({l, className, whatsappLabel}: {l: Location; classNam
         {l.phone && (
           <a href={`tel:+91${l.phone}`} className="inline-flex items-center gap-2.5">
             <Phone size={16} aria-hidden="true" />
-            <span className="link-underline">Call: {l.phone}</span>
+            <span className="link-underline">Call {indianPhone(l.phone)}</span>
           </a>
         )}
         {l.website && (
@@ -70,7 +76,7 @@ export function StudioCard({l, className, whatsappLabel}: {l: Location; classNam
         {whatsappHref ? (
           <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5">
             <WhatsAppIcon size={16} />
-            <span className="link-underline">WA: {l.whatsapp}</span>
+            <span className="link-underline">WhatsApp {indianPhone(l.whatsapp)}</span>
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         ) : (
@@ -96,8 +102,8 @@ export function Stats({
       {stats.map((s) => (
         <div key={s._key}>
           <dt className="sr-only">{s.label}</dt>
-          <dd className="display text-[clamp(36px,4.8vw,68px)]">{`${s.value ?? ''}${s.suffix ?? ''}`}</dd>
-          <dd className="mt-2 text-[15px] leading-snug text-muted">{s.label}</dd>
+          <dd className="display text-[clamp(30px,4.8vw,68px)]">{`${s.value ?? ''}${s.suffix ?? ''}`}</dd>
+          <dd className="mt-2 text-[13px] leading-snug text-muted sm:text-[15px]">{s.label}</dd>
         </div>
       ))}
     </dl>

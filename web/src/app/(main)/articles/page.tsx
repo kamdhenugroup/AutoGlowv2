@@ -1,13 +1,12 @@
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {ARTICLES_PAGE_QUERY} from '@/sanity/queries'
-import {imageSrc} from '@/sanity/image'
+import {getArticlesPage} from '@/cms/queries'
+import {imageSrc} from '@/cms/image'
 import {getArticles} from '@/lib/data'
 import {shortDate} from '@/lib/format'
 import {pageMetadata} from '@/lib/seo'
 import {ArticleList} from '@/components/ArticleList'
 
-const getPage = () => sanityFetch({query: ARTICLES_PAGE_QUERY, tags: ['articlesPage']})
+const getPage = () => getArticlesPage()
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPage())?.seo, '/articles')

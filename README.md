@@ -1,25 +1,29 @@
 # AutoGlow v2
 
-autoglowcare.in rebuilt on Next.js and Sanity. Studio Light design.
+autoglowcare.in on Next.js and Payload CMS, self-hosted. Studio Light design.
 
 ```
-studio/   Sanity Studio (project 6qzta0cg, dataset production): content model and editors' UI
-web/      Next.js site: reads published content from Sanity, deployed on Vercel
+cms/      Payload CMS (content model and editors' UI at cms.autoglowcare.in), SQLite + local uploads
+web/      Next.js site: reads published content from the CMS over localhost
+studio/   Former Sanity Studio, kept until the move to Payload is signed off
 ```
 
 ## Run locally
 
 ```bash
-cd studio && npm install && npm run dev      # http://localhost:3333
-cd web && cp .env.example .env.local && npm install && npm run dev   # http://localhost:3000
+cd cms && cp .env.example .env && npm install && npm run dev   # http://localhost:3004/admin
+cd web && npm install && npm run dev                            # http://localhost:3000
 ```
 
-The dataset is public read, so the site needs no Sanity token. Form submissions need
+The site reads the CMS at `CMS_API_URL` (default `http://127.0.0.1:3004/api`) and images from
+`CMS_MEDIA_URL` (default `https://autoglowcare.in/uploads`, served by nginx from the CMS media folder).
+`REVALIDATE_SECRET` must match the CMS so edits refresh pages instantly. Customers who leave an email get
+a thank-you email from `CUSTOMER_EMAIL_FROM` (default `hello@autoglowcare.in`); its texts are in the CMS. Form submissions need
 `GOOGLE_SHEETS_WEBHOOK_URL` and `RESEND_API_KEY` in `web/.env.local` (never commit them).
 
 ## Content
 
-Everything visible on the site is edited in the Studio:
+Everything visible on the site is edited in the CMS:
 
 - **Pages**: Home, Services, About, Brands, Locations, Articles, Book Inspection, WhatsApp, Landing, Privacy, Brand Kit, each with its own SEO fields
 - **Services**, **Articles**, **Studios**, **Car brands**
@@ -27,25 +31,21 @@ Everything visible on the site is edited in the Studio:
 
 Slugs form the URLs (`/services/<slug>`, `/articles/<slug>`). Changing one breaks existing links and rankings.
 
-`studio/migrations/seed/seed.ts` is the one-off migration that copied the previous site's content
-word for word. Re-running it overwrites Studio edits, so only run it again deliberately.
+`cms/scripts/import-sanity.ts` copied every Sanity document and image word for word into the CMS
+(December 2026). It refuses to run on a database that already has content.
 
-## Types
+## Content types
 
-After changing the schema or a GROQ query:
-
-```bash
-cd studio && npm run typegen   # writes web/sanity.types.ts
-```
+`web/src/cms/types.ts` holds the shapes the pages read; `web/src/cms/normalize.ts` turns the
+CMS's output into them. Change both together with the fields in `cms/src`.
 
 ## Deploy
 
-- **Site**: Vercel project with root directory `web`. Set the variables from `web/.env.example`.
-  Non-production deployments send `noindex` and a blocking robots.txt automatically.
-- **Studio**: `cd studio && npx sanity deploy` (needs a token with Deploy Studio permission).
-- **Instant updates**: in Sanity Manage → API → Webhooks, add `https://<site>/api/revalidate`,
-  trigger on create/update/delete, projection `{"tags": [_type, _type + ":" + slug.current]}`,
-  secret = `SANITY_REVALIDATE_SECRET`. Without it, pages refresh within an hour.
+- **CMS**: `cd cms && npm ci && npm run build && npm start` (127.0.0.1:3004). Data lives in
+  `/www/cms-data/autoglow/` (database and uploads); back it up.
+- **Site**: `cd web && npm ci && npm run build && npm start`, with the CMS running (pages are
+  generated from it at build time). Hosts other than autoglowcare.in send `noindex` and a
+  blocking robots.txt automatically.
 
 ## URL parity
 

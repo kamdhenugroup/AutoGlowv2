@@ -1,14 +1,14 @@
 import Image, {getImageProps} from 'next/image'
 import {preload} from 'react-dom'
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {HOME_QUERY} from '@/sanity/queries'
-import {imageSrc, originalUrl} from '@/sanity/image'
+import {getHomePage} from '@/cms/queries'
+import {imageSrc, originalUrl} from '@/cms/image'
 import {getBrands, getLocations, getServices, getSettings} from '@/lib/data'
 import {pageMetadata} from '@/lib/seo'
 import {MarqueePause} from '@/components/fx/MarqueePause'
-import {RailArrows} from '@/components/fx/RailArrows'
-import {ServiceCardItem, Stats, StudioCard} from '@/components/blocks'
+import {Stats, StudioCard} from '@/components/blocks'
+import {PackagesBand} from '@/components/PackagesBand'
+import {ServicesIndex} from '@/components/ServicesIndex'
 import {Button, Section, TextLink} from '@/components/ui'
 
 /**
@@ -37,7 +37,7 @@ function HeroPicture({desktop, mobile, alt, mobileAlt}: {desktop: string; mobile
   )
 }
 
-const getHome = () => sanityFetch({query: HOME_QUERY, tags: ['homePage']})
+const getHome = () => getHomePage()
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHome()
@@ -137,7 +137,7 @@ export default async function HomePage() {
                 <ul
                   key={copy}
                   aria-hidden={copy === 1 || undefined}
-                  className={`display flex shrink-0 gap-x-[clamp(32px,4vw,64px)] pr-[clamp(32px,4vw,64px)] text-[clamp(36px,4.8vw,68px)] whitespace-nowrap text-ink motion-reduce:flex-wrap motion-reduce:gap-y-2 motion-reduce:whitespace-normal ${copy === 1 ? 'motion-reduce:hidden' : ''}`}
+                  className={`display flex shrink-0 gap-x-[clamp(32px,4vw,64px)] pr-[clamp(32px,4vw,64px)] text-[clamp(26px,4.8vw,68px)] whitespace-nowrap text-ink motion-reduce:flex-wrap motion-reduce:gap-y-2 motion-reduce:whitespace-normal ${copy === 1 ? 'motion-reduce:hidden' : ''}`}
                 >
                   {brands.map((b) => (
                     <li key={b._id} className="flex items-center gap-[0.35em]">
@@ -154,33 +154,30 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-      {/* Our Discipline: pinned on desktop, the row travels sideways as the page scrolls */}
-      <section data-rail className="relative bg-mist" aria-labelledby="services-heading">
-        <div className="flex flex-col justify-center-safe overflow-hidden py-[clamp(72px,10vw,144px)] pin:sticky pin:top-0 pin:h-svh pin:py-8">
-          <div className="wrap flex items-end justify-between gap-6">
+      <PackagesBand />
+      {/* Our Discipline: every service as a list beside one large photo */}
+      <section className="py-[clamp(72px,10vw,144px)]" aria-labelledby="services-heading">
+        <div className="wrap">
+          <div className="mb-10 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 lg:mb-16">
             <h2 id="services-heading" className="display text-[clamp(36px,4.8vw,68px)]">
               {home.servicesHeading}
             </h2>
-            <div className="mb-2 flex items-center gap-6">
-              {home.servicesLink?.href && <TextLink href={home.servicesLink.href}>{home.servicesLink.label}</TextLink>}
-              <RailArrows target="services-rail" className="hidden gap-2 md:flex pin:hidden" />
-            </div>
+            {home.servicesLink?.href && (
+              <TextLink href={home.servicesLink.href} className="shrink-0 sm:mb-2">
+                {home.servicesLink.label}
+              </TextLink>
+            )}
           </div>
-          <ul
-            data-rail-track
-            id="services-rail"
-            aria-label={home.servicesHeading ?? 'Services'}
-            className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scroll-padding-inline:clamp(20px,5.5vw,80px)] [padding-inline:clamp(20px,5.5vw,80px)] md:gap-5 lg:mt-14 pin:snap-none pin:overflow-visible pin:will-change-transform"
-          >
-            {services.map((s) => (
-              <li
-                key={s._id}
-                className="w-[76vw] max-w-[400px] shrink-0 snap-start sm:w-[320px] lg:w-[min(30vw,420px)] pin:w-[min(30vw,420px,calc((100svh-360px)*0.8))] lg:max-w-none"
-              >
-                <ServiceCardItem s={s} sizes="(min-width: 1024px) 880px, 100vw" rail />
-              </li>
-            ))}
-          </ul>
+          <ServicesIndex
+            services={services.map((s) => ({
+              id: s._id,
+              slug: s.slug ?? '',
+              title: s.title ?? '',
+              oneLiner: s.oneLiner ?? '',
+              src: imageSrc(s.image, s.legacyImageUrl, 1100) ?? null,
+              alt: s.image?.alt || s.title || '',
+            }))}
+          />
         </div>
       </section>
       {/* GlanzPro */}
@@ -216,17 +213,17 @@ export default async function HomePage() {
       )}
       {/* Studios */}
       <Section tone="mist">
-        <div className="flex items-end justify-between gap-6">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
           <h2 className="display text-[clamp(36px,4.8vw,68px)]">{home.studiosHeading}</h2>
           {home.studiosLink?.href && (
-            <TextLink href={home.studiosLink.href} className="mb-2">
+            <TextLink href={home.studiosLink.href} className="sm:mb-2">
               {home.studiosLink.label}
             </TextLink>
           )}
         </div>
-        <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto [margin-inline:calc(-1*clamp(20px,5.5vw,80px))] [padding-inline:clamp(20px,5.5vw,80px)] [scroll-padding-inline:clamp(20px,5.5vw,80px)] sm:mx-0 sm:mt-14 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {locations.map((l) => (
-            <StudioCard key={l._id} l={l} whatsappLabel={settings.stickyBar?.whatsappLabel ?? 'WhatsApp'} />
+            <StudioCard key={l._id} l={l} className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-auto sm:max-w-none" whatsappLabel={settings.stickyBar?.whatsappLabel ?? 'WhatsApp'} />
           ))}
         </div>
       </Section>

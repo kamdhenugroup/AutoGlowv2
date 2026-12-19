@@ -2,20 +2,22 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import type {Metadata} from 'next'
-import {sanityFetch} from '@/sanity/client'
-import {SERVICE_QUERY, SERVICE_SLUGS_QUERY} from '@/sanity/queries'
-import {imageSrc} from '@/sanity/image'
+import {getService as fetchService, getServiceSlugs} from '@/cms/queries'
+import {imageSrc} from '@/cms/image'
 import {getServicesPage, getSettings} from '@/lib/data'
 import {SITE_URL, jsonLd, social} from '@/lib/seo'
 import {Button} from '@/components/ui'
 import {YouTubeShort} from '@/components/YouTubeShort'
+import {ServicePackages} from '@/components/ServicePackages'
+import {ReadMore} from '@/components/ReadMore'
+import {packagesFor} from '@/lib/packages'
 
 type Props = {params: Promise<{slug: string}>}
 
-const getService = (slug: string) => sanityFetch({query: SERVICE_QUERY, params: {slug}, tags: ['service', `service:${slug}`]})
+const getService = (slug: string) => fetchService(slug)
 
 export async function generateStaticParams() {
-  const slugs = await sanityFetch({query: SERVICE_SLUGS_QUERY, tags: ['service']})
+  const slugs = await getServiceSlugs()
   return slugs.map((slug) => ({slug}))
 }
 export const dynamicParams = false
@@ -39,6 +41,7 @@ export default async function ServicePage({params}: Props) {
   const [s, page, settings] = await Promise.all([getService(slug), getServicesPage(), getSettings()])
   if (!s) notFound()
   const d = page?.detail
+  const hasPackages = packagesFor(s.slug ?? '').length > 0 || s.slug === 'denting-and-painting'
   const src = imageSrc(s.image, s.legacyImageUrl, 2400)
   const cities = ['Ahmedabad', 'Kochi', 'Dubai', 'Abu Dhabi']
 
@@ -107,7 +110,7 @@ export default async function ServicePage({params}: Props) {
                 </p>
               )}
             </div>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="btn-row mt-8">
               <Button href="/book-inspection">
                 {d?.ctaButtonPrefix} {s.title}
               </Button>
@@ -127,40 +130,50 @@ export default async function ServicePage({params}: Props) {
         </div>
       )}
 
-      <section className="wrap py-[clamp(72px,10vw,144px)]">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="text-[22px] font-medium lg:sticky lg:top-10">{d?.protocolLabel}</h2>
+      <ServicePackages serviceSlug={s.slug ?? ''} serviceTitle={s.title ?? ''} />
+
+      {s.body && s.body.length > 0 && (
+        <section className="wrap py-[clamp(72px,10vw,144px)]">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <h2 className="text-[22px] font-medium lg:sticky lg:top-10">{d?.protocolLabel}</h2>
+            </div>
+            <div className="lg:col-span-8">
+              <ReadMore>
+              <div className="space-y-6">
+              {s.body?.map((p, i) => {
+                // Short paragraphs read as statements; longer ones as body copy.
+                const statement = p.length < 90 && !p.endsWith(':')
+                return statement ? (
+                  <p
+                    key={i}
+                    className={
+                      i === 0
+                        ? 'display text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
+                        : 'display pt-8 text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
+                    }
+                  >
+                    {p}
+                  </p>
+                ) : (
+                  <p
+                    key={i}
+                    className={
+                      p.endsWith(':')
+                        ? 'text-[18px] font-medium leading-[1.7] text-ink'
+                        : 'max-w-[680px] text-[18px] leading-[1.7] text-body'
+                    }
+                  >
+                    {p}
+                  </p>
+                )
+              })}
+              </div>
+              </ReadMore>
+            </div>
           </div>
-          <div className="space-y-6 lg:col-span-8">
-            {s.body?.map((p, i) => {
-              // Short paragraphs read as statements; longer ones as body copy.
-              const statement = p.length < 90 && !p.endsWith(':')
-              return statement ? (
-                <p
-                  key={i}
-                  className={
-                    i === 0
-                      ? 'display text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
-                      : 'display pt-8 text-[clamp(24px,2.6vw,34px)] leading-[1.15] tracking-[-0.025em]'
-                  }
-                >
-                  {p}
-                </p>
-              ) : (
-                <p
-                  key={i}
-                  className={
-                    p.endsWith(':') ? 'text-[18px] font-medium leading-[1.7] text-ink' : 'max-w-[680px] text-[18px] leading-[1.7] text-body'
-                  }
-                >
-                  {p}
-                </p>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {s.faqs && s.faqs.length > 0 && (
         <section className="bg-mist py-[clamp(72px,10vw,144px)]">
@@ -184,19 +197,21 @@ export default async function ServicePage({params}: Props) {
         </section>
       )}
 
-      <section className="wrap py-[clamp(56px,7vw,96px)]">
-        <div className="grid gap-8 rounded-sm bg-mist p-[clamp(28px,4vw,56px)] lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <h2 className="display text-[clamp(24px,2.6vw,34px)]">{d?.ctaHeading}</h2>
-            <p className="mt-4 max-w-[560px] text-[18px] leading-relaxed text-body">{d?.ctaBody}</p>
+      {!hasPackages && (
+        <section className="wrap py-[clamp(56px,7vw,96px)]">
+          <div className="grid gap-8 rounded-sm bg-mist p-[clamp(28px,4vw,56px)] lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <h2 className="display text-[clamp(24px,2.6vw,34px)]">{d?.ctaHeading}</h2>
+              <p className="mt-4 max-w-[560px] text-[18px] leading-relaxed text-body">{d?.ctaBody}</p>
+            </div>
+            <div className="lg:col-span-4 lg:text-right">
+              <Button href="/book-inspection">
+                {d?.ctaButtonPrefix} {s.title}
+              </Button>
+            </div>
           </div>
-          <div className="lg:col-span-4 lg:text-right">
-            <Button href="/book-inspection">
-              {d?.ctaButtonPrefix} {s.title}
-            </Button>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {s.shortsUrls && s.shortsUrls.length > 0 && (
         <section className="wrap pb-[clamp(72px,10vw,144px)]">

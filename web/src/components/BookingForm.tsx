@@ -3,11 +3,14 @@
 import {useRef, useTransition} from 'react'
 import {toast} from 'sonner'
 import {submitBooking} from '@/app/actions'
+import {trackEvent} from '@/lib/track'
 
 type Labels = {
   name?: string | null
   phone?: string | null
   phonePlaceholder?: string | null
+  email?: string | null
+  emailPlaceholder?: string | null
   city?: string | null
   cityPlaceholder?: string | null
   service?: string | null
@@ -49,6 +52,11 @@ export function BookingForm({labels: l, cities, services, error}: {labels: Label
         start(async () => {
           const r = await submitBooking(fd)
           if (r.success) {
+            trackEvent('generate_lead', {
+              form_name: 'book_inspection',
+              service: String(fd.get('service') || ''),
+              city: String(fd.get('city') || ''),
+            })
             toast.success(l?.success ?? '')
             ref.current?.reset()
           } else toast.error(r.error || error)
@@ -73,6 +81,12 @@ export function BookingForm({labels: l, cities, services, error}: {labels: Label
           className={field}
         />
       </label>
+      {l?.email ? (
+        <label className={label}>
+          {l.email}
+          <input type="email" name="email" autoComplete="email" placeholder={l.emailPlaceholder ?? ''} className={field} />
+        </label>
+      ) : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={label}>
           {l?.city}

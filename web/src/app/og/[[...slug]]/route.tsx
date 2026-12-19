@@ -2,42 +2,47 @@ import {ImageResponse} from 'next/og'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import sharp from 'sharp'
-import {createImageUrlBuilder, type SanityImageSource} from '@sanity/image-url'
-import {sanityFetch} from '@/sanity/client'
-import {dataset, projectId} from '@/sanity/env'
-import {OG_PAGES_QUERY} from '@/sanity/queries'
+import {getOgPages} from '@/cms/queries'
 
 /**
  * Share images (Open Graph / X cards), one per page: the page's own photo under a navy
  * gradient, the logo and the page title. 1200 x 630 JPEG, so WhatsApp, LinkedIn, Facebook
- * and X all show them. Built at deploy time and rebuilt when the Sanity webhook fires.
+ * and X all show them. Built at deploy time and rebuilt when the CMS reports an edit.
  * Served from /og (not /api, which robots.txt closes to crawlers such as Twitterbot).
  */
 
 export const dynamicParams = false
 
-// The Sanity webhook revalidates by document type, so the images refresh with any of these.
-const OG_TAGS = ['homePage', 'service', 'article', 'aboutPage', 'servicesPage', 'brandsPage', 'articlesPage', 'bookInspectionPage', 'whatsappPage', 'privacyPage', 'termsPage']
-
 const W = 1200
 const H = 630
 const assets = join(process.cwd(), 'src/app/og/assets')
-const fonts = Promise.all([readFile(join(assets, 'mona-sans-latin-400-normal.woff')), readFile(join(assets, 'mona-sans-latin-500-normal.woff'))])
+const fonts = Promise.all([
+  readFile(join(assets, 'mona-sans-latin-400-normal.woff')),
+  readFile(join(assets, 'mona-sans-latin-500-normal.woff')),
+])
 const logo = readFile(join(assets, 'logo.png')).then((b) => `data:image/png;base64,${b.toString('base64')}`)
 
-const builder = createImageUrlBuilder({projectId, dataset})
-type Img = {asset?: {_ref?: string} | null} | null | undefined
-/** A JPEG crop at share size: the image renderer reads JPEG and PNG, not WebP. */
-function photo(image: Img, legacy?: string | null) {
-  if (image?.asset?._ref)
-    return builder
-      .image(image as SanityImageSource)
-      .width(W)
-      .height(H)
-      .fit('crop')
-      .format('jpg')
-      .quality(82)
-      .url()
+type Img = {asset?: {url?: string; mimeType?: string} | null} | null | undefined
+/**
+ * A JPEG crop at share size, as a data URL: the image renderer reads JPEG and PNG, not WebP,
+ * and an inline image means the render never waits on another request.
+ */
+async function photo(image: Img, legacy?: string | null): Promise<string | null> {
+  const url = image?.asset?.url
+  if (url && !image?.asset?.mimeType?.includes('svg')) {
+    try {
+      const res = await fetch(url)
+      if (res.ok) {
+        const jpg = await sharp(Buffer.from(await res.arrayBuffer()))
+          .resize(W, H, {fit: 'cover', position: 'attention'})
+          .jpeg({quality: 82, mozjpeg: true})
+          .toBuffer()
+        return `data:image/jpeg;base64,${jpg.toString('base64')}`
+      }
+    } catch {
+      // Fall through to the legacy image or the home photo.
+    }
+  }
   if (legacy?.includes('/image/upload/')) return legacy.replace('/image/upload/', `/image/upload/c_fill,w_${W},h_${H},f_jpg,q_82/`)
   return legacy || null
 }
@@ -45,23 +50,38 @@ function photo(image: Img, legacy?: string | null) {
 type Card = {eyebrow: string; title: string; image: string | null}
 
 async function card(slug: string[]): Promise<Card | null> {
-  const d = await sanityFetch({query: OG_PAGES_QUERY, tags: OG_TAGS})
-  const home = photo(d.home?.hero?.image)
+  const d = await getOgPages()
+  const home = await photo(d.home?.hero?.image)
   const [section, item] = slug
-  if (!section) return {eyebrow: 'Luxury car protection · Ahmedabad · Kochi · UAE', title: (d.home?.hero?.headingLines ?? []).join(' '), image: home}
+  if (!section)
+    return {eyebrow: 'Luxury car protection · Ahmedabad · Kochi · UAE', title: (d.home?.hero?.headingLines ?? []).join(' '), image: home}
   if (section === 'services' && item) {
     const s = d.services.find((x) => x.slug === item)
-    return s ? {eyebrow: s.isGlanzPro ? 'GlanzPro · Service' : 'Service', title: s.title ?? '', image: photo(s.image, s.legacyImageUrl) ?? home} : null
+    return s
+      ? {
+          eyebrow: s.isGlanzPro ? 'GlanzPro · Service' : 'Service',
+          title: s.title ?? '',
+          image: (await photo(s.image, s.legacyImageUrl)) ?? home,
+        }
+      : null
   }
   if (section === 'articles' && item) {
     const a = d.articles.find((x) => x.slug === item)
-    return a ? {eyebrow: a.category ? `Article · ${a.category}` : 'Article', title: a.title ?? '', image: photo(a.coverImage, a.legacyCoverImageUrl) ?? home} : null
+    return a
+      ? {
+          eyebrow: a.category ? `Article · ${a.category}` : 'Article',
+          title: a.title ?? '',
+          image: (await photo(a.coverImage, a.legacyCoverImageUrl)) ?? home,
+        }
+      : null
   }
+  if (item) return null
+  const [glanz, about] = await Promise.all([photo(d.home?.glanzPro?.image), photo(d.aboutPage?.image)])
   const pages: Record<string, Card> = {
-    services: {eyebrow: 'Services', title: d.servicesPage?.heading ?? 'Services', image: photo(d.home?.glanzPro?.image) ?? home},
-    about: {eyebrow: 'About', title: d.aboutPage?.heading ?? 'About AutoGlow', image: photo(d.aboutPage?.image) ?? home},
+    services: {eyebrow: 'Services', title: d.servicesPage?.heading ?? 'Services', image: glanz ?? home},
+    about: {eyebrow: 'About', title: d.aboutPage?.heading ?? 'About AutoGlow', image: about ?? home},
     brands: {eyebrow: 'Brands', title: d.brandsPage?.heading ?? 'Brands', image: home},
-    locations: {eyebrow: 'Studios', title: 'Ahmedabad · Kochi · Dubai · Abu Dhabi', image: photo(d.aboutPage?.image) ?? home},
+    locations: {eyebrow: 'Studios', title: 'Ahmedabad · Kochi · Dubai · Abu Dhabi', image: about ?? home},
     articles: {eyebrow: 'Articles', title: d.articlesPage?.heading ?? 'Articles', image: home},
     'book-inspection': {eyebrow: 'Book an inspection', title: d.bookPage?.heading ?? 'Book Inspection', image: home},
     whatsapp: {eyebrow: 'WhatsApp', title: d.whatsappPage?.heading ?? 'Chat with AutoGlow', image: home},
@@ -70,14 +90,26 @@ async function card(slug: string[]): Promise<Card | null> {
     terms: {eyebrow: 'Legal', title: d.termsPage?.heading ?? 'Terms & Conditions', image: home},
     brandkit: {eyebrow: 'Brand Kit', title: 'How AutoGlow looks, sounds and signs its work.', image: home},
   }
-  return item ? null : (pages[section] ?? null)
+  return pages[section] ?? null
 }
 
 export async function generateStaticParams() {
-  const d = await sanityFetch({query: OG_PAGES_QUERY, tags: OG_TAGS})
+  const d = await getOgPages()
   return [
     {slug: []},
-    ...['services', 'about', 'brands', 'locations', 'articles', 'book-inspection', 'whatsapp', 'landing', 'privacy', 'terms', 'brandkit'].map((s) => ({
+    ...[
+      'services',
+      'about',
+      'brands',
+      'locations',
+      'articles',
+      'book-inspection',
+      'whatsapp',
+      'landing',
+      'privacy',
+      'terms',
+      'brandkit',
+    ].map((s) => ({
       slug: [s],
     })),
     ...d.services.map((s) => ({slug: ['services', s.slug ?? '']})),
@@ -96,7 +128,13 @@ export async function GET(_req: Request, {params}: {params: Promise<{slug?: stri
     <div style={{width: W, height: H, display: 'flex', position: 'relative', background: '#031533', fontFamily: 'Mona Sans'}}>
       {c.image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={c.image} width={W} height={H} alt="" style={{position: 'absolute', top: 0, left: 0, width: W, height: H, objectFit: 'cover'}} />
+        <img
+          src={c.image}
+          width={W}
+          height={H}
+          alt=""
+          style={{position: 'absolute', top: 0, left: 0, width: W, height: H, objectFit: 'cover'}}
+        />
       )}
       <div
         style={{
@@ -106,7 +144,8 @@ export async function GET(_req: Request, {params}: {params: Promise<{slug?: stri
           width: W,
           height: H,
           display: 'flex',
-          background: 'linear-gradient(90deg, rgba(3,21,51,0.96) 0%, rgba(3,21,51,0.86) 42%, rgba(3,21,51,0.35) 78%, rgba(3,21,51,0.2) 100%)',
+          background:
+            'linear-gradient(90deg, rgba(3,21,51,0.96) 0%, rgba(3,21,51,0.86) 42%, rgba(3,21,51,0.35) 78%, rgba(3,21,51,0.2) 100%)',
         }}
       />
       <div

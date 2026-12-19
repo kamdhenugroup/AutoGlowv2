@@ -1,13 +1,9 @@
 import 'server-only'
+import {type EmailBlock, type EmailFooter, esc, renderEmail, renderText} from './email-template'
 
 /** Shared server-side helpers for form submissions. Never exported as server actions. */
 
-export const esc = (v: unknown) =>
-  String(v ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+export {esc}
 
 /** Date and time in India, as the team reads it. */
 export const nowIST = () => new Date().toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'})
@@ -15,8 +11,8 @@ export const nowIST = () => new Date().toLocaleString('en-IN', {timeZone: 'Asia/
 /**
  * Every form submission arrives as an email (Resend) at LEAD_EMAIL_TO. This is the only copy of
  * the lead, so a failure is reported back to the form instead of being swallowed.
- * The sender stays on Resend's shared address until autoglowcare.in is verified in Resend;
- * then set LEAD_EMAIL_FROM to e.g. "AutoGlow Website <leads@autoglowcare.in>".
+ * LEAD_EMAIL_FROM is the sender, e.g. "AutoGlow Website <leads@autoglowcare.in>" once the domain
+ * is verified in Resend (until then Resend's shared address, which only reaches the account owner).
  */
 export async function sendEmail(subject: string, rows: [string, unknown][], heading: string, replyTo?: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
@@ -35,11 +31,16 @@ export async function sendEmail(subject: string, rows: [string, unknown][], head
     )
     .join('')}</table>
 <p style="color:#556070;font-size:13px;margin-top:20px">Sent from the autoglowcare.in website.</p></div>`
+  return resend(key, {from, to, subject, html, ...(replyTo ? {reply_to: replyTo} : {})})
+}
+
+async function resend(key: string, body: Record<string, unknown>): Promise<boolean> {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', Authorization: `Bearer ${key}`},
-      body: JSON.stringify({from, to, subject, html, ...(replyTo ? {reply_to: replyTo} : {})}),
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
     })
     if (!res.ok) {
       console.error('Resend error:', res.status, await res.text())
@@ -50,4 +51,57 @@ export async function sendEmail(subject: string, rows: [string, unknown][], head
     console.error('Resend email error:', e)
     return false
   }
+}
+
+export const isEmail = (v: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[A-Za-z]{2,24}$/.test(v) && v.length <= 254
+
+/** Fills {name}, {service} … in a CMS text. A missing name reads "there"; other gaps are left blank. */
+export function fill(template: string, values: Record<string, string>) {
+  return template.replace(/\{(\w+)\}/g, (_, k: string) => values[k] || (k === 'name' ? 'there' : ''))
+}
+
+/** "2026-12-20" -> "Sun, 20 Dec 2026"; anything else is returned as typed. */
+export function prettyDate(v: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v
+  const d = new Date(`${v}T12:00:00+05:30`)
+  return d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'})
+}
+
+/** Short reference the customer and the team can both quote, e.g. AG-K4F2Q9. */
+export function reference() {
+  const n =
+    Date.now().toString(36).slice(-4) +
+    Math.floor(Math.random() * 36 ** 2)
+      .toString(36)
+      .padStart(2, '0')
+  return `AG-${n.toUpperCase()}`
+}
+
+/**
+ * The thank-you email a customer gets after a form (layout in lib/email-template.ts). Sent from
+ * CUSTOMER_EMAIL_FROM on the verified domain; a failure here never fails the form, because the
+ * lead itself already reached the team.
+ */
+export async function sendConfirmation(c: {
+  to: string
+  fromName: string
+  replyTo: string
+  subject: string
+  preheader: string
+  heading: string
+  blocks: EmailBlock[]
+  signOff: string
+  footer: EmailFooter
+}): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY
+  const address = process.env.CUSTOMER_EMAIL_FROM || 'hello@autoglowcare.in'
+  if (!key || !c.subject) return false
+  return resend(key, {
+    from: `${c.fromName || 'AutoGlow India'} <${address}>`,
+    to: c.to,
+    subject: c.subject,
+    html: renderEmail(c),
+    text: renderText(c.heading, c.blocks, c.signOff),
+    ...(c.replyTo ? {reply_to: c.replyTo} : {}),
+  })
 }

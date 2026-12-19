@@ -10,9 +10,20 @@ export function isInternal(href: string) {
   return href.startsWith('/') && !href.startsWith('//')
 }
 
+/** Paths served by the server outside this app (the /packages landing pages): a full page load, never a client route. */
+export function isStaticPath(href: string) {
+  return /^\/packages(\/|$|#|\?)/.test(href)
+}
+
+/** Next.js Link for app routes; a plain anchor for /packages, which the app does not render. */
+export function SiteLink({href, children, ...rest}: {href: string; children: ReactNode} & Omit<ComponentProps<'a'>, 'href'>) {
+  if (isStaticPath(href)) return <a href={href} {...rest}>{children}</a>
+  return <Link href={href} {...rest}>{children}</Link>
+}
+
 /** Next.js Link for site paths; a plain anchor for external, mailto: and tel: links. */
 export function SmartLink({href, children, ...rest}: {href: string; children: ReactNode} & Omit<ComponentProps<'a'>, 'href'>) {
-  if (isInternal(href) && !href.endsWith('.xml') && !href.endsWith('.txt')) {
+  if (isInternal(href) && !isStaticPath(href) && !href.endsWith('.xml') && !href.endsWith('.txt')) {
     return (
       <Link href={href} {...rest}>
         {children}
