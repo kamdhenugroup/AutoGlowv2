@@ -23,7 +23,7 @@ export const cmsGlobal = async <T>(slug: string, tags: string[] = [slug]) => nor
 /** Every document in a collection, in display order. */
 export async function cmsList<T>(collection: string, tag: string, sort: string): Promise<T[]> {
   const r = (await cmsFetch(`/${collection}?pagination=false&sort=${encodeURIComponent(sort)}`, [tag])) as List
-  return (r.docs ?? []).map((d) => normalizeDoc<T>(d))
+  return (r.docs ?? []).map((d) => ({...normalizeDoc<T>(d), _updatedAt: (d as {updatedAt?: string}).updatedAt}))
 }
 
 /** One document by slug, or null. */

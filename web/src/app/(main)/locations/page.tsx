@@ -6,6 +6,8 @@ import {Clock, Globe, MapPin, Navigation, Phone, WhatsAppIcon} from '@/component
 import {MapEmbed} from '@/components/MapEmbed'
 import {buttonClass} from '@/components/ui'
 import {whatsappUrl} from '@/lib/whatsapp'
+import {Crumbs} from '@/components/Crumbs'
+import {RelatedLinks} from '@/components/RelatedLinks'
 
 const getPage = () => getLocationsPage()
 
@@ -29,7 +31,7 @@ export default async function LocationsPage() {
       '@type': 'PostalAddress',
       addressLocality: l.city,
       ...(l.city === 'Kochi' ? {addressRegion: 'Kerala', postalCode: '682019'} : {}),
-      addressCountry: l.country === 'India' ? 'IN' : l.country,
+      addressCountry: l.country === 'India' ? 'IN' : l.country === 'UAE' ? 'AE' : l.country,
       streetAddress: l.address,
     },
     ...(l.phone ? {telephone: `+91${l.phone}`} : {}),
@@ -46,6 +48,7 @@ export default async function LocationsPage() {
 
   return (
     <>
+      <Crumbs items={[{name: 'Locations', path: '/locations'}]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       <section className="wrap pt-[clamp(56px,8vw,112px)] pb-[clamp(48px,6vw,80px)]">
         <h1 className="display text-[clamp(46px,7.6vw,112px)]">{p?.heading}</h1>
@@ -129,6 +132,15 @@ export default async function LocationsPage() {
           ))}
         </ul>
       </section>
+      <RelatedLinks
+        heading="Before you visit"
+        intro="The Ahmedabad and Kochi studios are open every day, 10:00 to 19:00. Book ahead so a specialist is free to inspect your car and go through the options with you."
+        links={[
+          {title: 'Book an inspection', href: '/book-inspection', text: 'Pick a studio, a service and a date.'},
+          {title: 'All services', href: '/services', text: 'What each service does, and which one your car needs.'},
+          {title: 'Packages and starting prices', href: '/packages/', text: 'Ten packages at the Ahmedabad studio.'},
+        ]}
+      />
     </>
   )
 }

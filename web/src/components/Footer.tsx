@@ -6,7 +6,7 @@ import {SmartLink} from './ui'
 import {AsciiWordmark} from './fx/AsciiWordmark'
 import {InstagramIcon, Mail, YouTubeIcon} from './icons'
 
-export function Footer({s}: {s: Settings}) {
+export function Footer({s, services}: {s: Settings; services: {title: string; slug: string}[]}) {
   return (
     <footer className="bg-paper">
       <div className="wrap pt-16 pb-10 lg:pt-20">
@@ -49,6 +49,14 @@ export function Footer({s}: {s: Settings}) {
             ))}
           </div>
         </div>
+
+        <nav aria-label="All services" className="mt-14 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-8 text-[15px] text-muted">
+          {services.map((x) => (
+            <SmartLink key={x.slug} href={`/services/${x.slug}`} className="hover:text-ink">
+              {x.title}
+            </SmartLink>
+          ))}
+        </nav>
 
         <div className="mt-14 flex flex-col gap-6 text-[15px] text-muted lg:mt-20 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-3">

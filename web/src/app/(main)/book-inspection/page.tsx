@@ -4,6 +4,8 @@ import {getLocations, getServices, getSettings} from '@/lib/data'
 import {pageMetadata} from '@/lib/seo'
 import {BookingForm} from '@/components/BookingForm'
 import {Button, SmartLink} from '@/components/ui'
+import {Crumbs} from '@/components/Crumbs'
+import {RelatedLinks} from '@/components/RelatedLinks'
 
 const getPage = () => getBookPage()
 
@@ -16,6 +18,7 @@ export default async function BookInspectionPage() {
   if (!p) return null
   return (
     <>
+      <Crumbs items={[{name: 'Book an inspection', path: '/book-inspection'}]} />
       <section className="wrap pt-[clamp(56px,8vw,112px)] pb-12 text-center">
         <h1 className="display text-[clamp(46px,7.6vw,112px)]">{p.heading}</h1>
         <p className="mx-auto mt-6 max-w-[600px] text-[18px] leading-relaxed text-body">{p.intro}</p>
@@ -79,6 +82,15 @@ export default async function BookInspectionPage() {
           </aside>
         </div>
       </section>
+      <RelatedLinks
+        heading="What happens at the inspection"
+        intro="We look at the paint, glass, wheels and cabin with you, ask how you use the car, and explain which service fits and why. You get the exact price before any work starts, and there is no charge for the inspection. Not sure what to ask for? Start with one of these."
+        links={[
+          {title: 'Paint protection film', href: '/services/paint-protection-film', text: 'For stone chips and scratches.'},
+          {title: 'Ceramic coating', href: '/services/ceramic-coating', text: 'For gloss and easier washing.'},
+          {title: 'Packages and starting prices', href: '/packages/', text: 'Compare ten packages side by side.'},
+        ]}
+      />
     </>
   )
 }

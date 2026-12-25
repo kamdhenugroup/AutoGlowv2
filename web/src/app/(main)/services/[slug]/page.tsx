@@ -4,13 +4,39 @@ import {notFound} from 'next/navigation'
 import type {Metadata} from 'next'
 import {getService as fetchService, getServiceSlugs} from '@/cms/queries'
 import {imageSrc} from '@/cms/image'
-import {getServicesPage, getSettings} from '@/lib/data'
+import {getArticles, getServicesPage, getSettings} from '@/lib/data'
 import {SITE_URL, jsonLd, social} from '@/lib/seo'
 import {Button} from '@/components/ui'
 import {YouTubeShort} from '@/components/YouTubeShort'
 import {ServicePackages} from '@/components/ServicePackages'
 import {ReadMore} from '@/components/ReadMore'
 import {packagesFor} from '@/lib/packages'
+import {searchCopy} from '@/lib/seo-copy'
+import {RelatedLinks} from '@/components/RelatedLinks'
+
+/** Articles that answer what people ask before booking each service. */
+const GUIDES: Record<string, string[]> = {
+  'paint-protection-film': [
+    'ppf-cost-ahmedabad-kochi',
+    'full-body-ppf-vs-front-end-ppf',
+    'when-to-install-ppf-on-new-car',
+    'ppf-installation-time-process-aftercare',
+    'does-ppf-yellow-peel-self-heal-warranty',
+    'ceramic-coating-vs-ppf-which-protects-better-against-scratches',
+  ],
+  'ceramic-coating': [
+    'ceramic-coating-cost-ahmedabad-kochi',
+    'ceramic-coating-for-cars',
+    'ceramic-coating-vs-ppf-which-protects-better-against-scratches',
+  ],
+  'graphene-coating': ['ceramic-coating-for-cars', 'ceramic-coating-cost-ahmedabad-kochi'],
+  'exterior-protection': ['what-damages-car-paint-monsoon', 'hard-water-spots-car-paint', 'ppf-vs-ceramic-coating'],
+  'interior-protection': ['car-leather-restoration'],
+  'leather-restoration': ['car-leather-restoration'],
+  'paint-correction': ['automatic-car-wash-damage', 'hard-water-spots-car-paint'],
+  'detailing-and-polishing': ['automatic-car-wash-damage', 'what-damages-car-paint-monsoon', 'hard-water-spots-car-paint'],
+  'vehicle-wrapping': ['full-body-ppf-vs-front-end-ppf', 'ppf-vs-ceramic-coating'],
+}
 
 type Props = {params: Promise<{slug: string}>}
 
@@ -26,8 +52,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params
   const s = await getService(slug)
   if (!s) return {title: 'Service Not Found | AutoGlow'}
-  const title = s.seoTitle || `${s.title} in Ahmedabad & Kochi | AutoGlow`
-  const description = s.description ?? undefined
+  const {title, description} = searchCopy(`/services/${s.slug}`, s.seoTitle || `${s.title} in Ahmedabad & Kochi | AutoGlow`, s.description)
   return {
     title,
     description,
@@ -38,9 +63,10 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function ServicePage({params}: Props) {
   const {slug} = await params
-  const [s, page, settings] = await Promise.all([getService(slug), getServicesPage(), getSettings()])
+  const [s, page, settings, articles] = await Promise.all([getService(slug), getServicesPage(), getSettings(), getArticles()])
   if (!s) notFound()
   const d = page?.detail
+  const guides = (GUIDES[s.slug ?? ''] ?? []).flatMap((g) => articles.filter((a) => a.slug === g))
   const hasPackages = packagesFor(s.slug ?? '').length > 0 || s.slug === 'denting-and-painting'
   const src = imageSrc(s.image, s.legacyImageUrl, 2400)
   const cities = ['Ahmedabad', 'Kochi', 'Dubai', 'Abu Dhabi']
@@ -58,9 +84,11 @@ export default async function ServicePage({params}: Props) {
     '@context': 'https://schema.org',
     '@type': 'Service',
     name: s.title,
-    provider: {'@type': 'AutoBodyShop', name: settings.siteName},
+    provider: {'@type': 'AutoBodyShop', name: settings.siteName, url: SITE_URL},
     areaServed: cities.map((name) => ({'@type': 'City', name})),
     description: s.description,
+    serviceType: s.title,
+    url: `${SITE_URL}/services/${s.slug}`,
   }
   const faqLd =
     s.faqs && s.faqs.length > 0
@@ -197,6 +225,28 @@ export default async function ServicePage({params}: Props) {
         </section>
       )}
 
+      {s.slug === 'denting-and-painting' && (
+        <section className="wrap py-[clamp(72px,10vw,144px)]">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <h2 className="display text-[clamp(24px,2.6vw,34px)] lg:col-span-4">Which repair does your car need?</h2>
+            <div className="max-w-[680px] space-y-6 text-[18px] leading-[1.7] text-body lg:col-span-8">
+              <p>
+                The price depends on how deep the dent is, how many panels it touches and whether the paint is broken. A shallow
+                dent with the paint intact usually needs less work than one that has creased the metal or cracked the paint.
+              </p>
+              <p>
+                Denting and painting is priced per panel, because a repaired panel has to be prepared, painted and blended so the
+                colour matches the rest of the car. If only the surface is marked, <Link href="/services/paint-correction" className="link-underline text-ink">paint correction</Link> may be enough.
+              </p>
+              <p>
+                Send a clear photo in daylight, one from the front and one from the side. We confirm the repair and the exact price
+                at the free inspection. Once the paint is right, <Link href="/services/paint-protection-film" className="link-underline text-ink">paint protection film</Link> helps keep new stone chips off it.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {!hasPackages && (
         <section className="wrap py-[clamp(56px,7vw,96px)]">
           <div className="grid gap-8 rounded-sm bg-mist p-[clamp(28px,4vw,56px)] lg:grid-cols-12 lg:items-end">
@@ -224,6 +274,14 @@ export default async function ServicePage({params}: Props) {
             ))}
           </ul>
         </section>
+      )}
+      {guides.length > 0 && (
+        <div className="pt-[clamp(72px,10vw,144px)]">
+          <RelatedLinks
+            heading="Read before you book"
+            links={guides.map((g) => ({title: g.title ?? '', href: `/articles/${g.slug}`, text: g.description}))}
+          />
+        </div>
       )}
     </article>
   )

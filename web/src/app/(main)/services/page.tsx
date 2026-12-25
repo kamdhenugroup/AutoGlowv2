@@ -4,6 +4,7 @@ import type {Metadata} from 'next'
 import {getServices, getServicesPage} from '@/lib/data'
 import {imageSrc} from '@/cms/image'
 import {pageMetadata} from '@/lib/seo'
+import {Crumbs} from '@/components/Crumbs'
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getServicesPage())?.seo, '/services')
@@ -13,6 +14,7 @@ export default async function ServicesPage() {
   const [page, services] = await Promise.all([getServicesPage(), getServices()])
   return (
     <>
+      <Crumbs items={[{name: 'Services', path: '/services'}]} />
       <section className="wrap pt-[clamp(56px,8vw,112px)] pb-[clamp(48px,6vw,80px)]">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <h1 className="display text-[clamp(46px,7.6vw,112px)] lg:col-span-7">{page?.heading}</h1>
