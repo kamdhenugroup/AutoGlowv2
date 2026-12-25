@@ -1,4 +1,5 @@
 import type {NextConfig} from 'next'
+import {RENAMED} from './src/lib/renamed'
 
 // Where uploaded CMS images are served from (nginx serves the CMS media folder at /uploads).
 const media = new URL(process.env.CMS_MEDIA_URL || 'https://autoglowcare.in/uploads')
@@ -35,6 +36,7 @@ const nextConfig: NextConfig = {
       {source: '/services/sun-film', destination: '/services/window-tint', permanent: true},
       {source: '/services/wraps', destination: '/services/vehicle-wrapping', permanent: true},
       {source: '/live-chat', destination: '/whatsapp', permanent: true},
+      ...Object.entries(RENAMED).map(([from, to]) => ({source: `/articles/${from}`, destination: `/articles/${to}`, permanent: true})),
       {source: '/contact', destination: '/book-inspection', permanent: true},
     ]
   },

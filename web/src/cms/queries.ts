@@ -1,5 +1,6 @@
 import {cmsBySlug, cmsGlobal, cmsList} from './client'
 import type * as T from './types'
+import {cmsSlugs, publicSlug} from '@/lib/renamed'
 
 /**
  * Every read the site makes from the CMS. Names and result shapes match the queries the pages
@@ -15,10 +16,17 @@ export const getService = (slug: string) => cmsBySlug<NonNullable<T.SERVICE_QUER
 export const getLocationList = () => cmsList<T.LOCATIONS_QUERY_RESULT[number]>('locations', 'location', 'orderRank')
 export const getBrandList = () => cmsList<T.BRANDS_QUERY_RESULT[number]>('brands', 'brand', 'orderRank')
 
-export const getArticleList = () => cmsList<T.ARTICLES_QUERY_RESULT[number]>('articles', 'article', '-date,slug')
+export const getArticleList = async () =>
+  (await cmsList<T.ARTICLES_QUERY_RESULT[number]>('articles', 'article', '-date,slug')).map((a) => ({...a, slug: a.slug && publicSlug(a.slug)}))
 export const getArticleSlugs = async (): Promise<T.ARTICLE_SLUGS_QUERY_RESULT> =>
   (await getArticleList()).map((a) => ({slug: a.slug, date: a.date}))
-export const getArticle = (slug: string) => cmsBySlug<NonNullable<T.ARTICLE_QUERY_RESULT>>('articles', 'article', slug)
+export async function getArticle(slug: string) {
+  for (const s of cmsSlugs(slug)) {
+    const a = await cmsBySlug<NonNullable<T.ARTICLE_QUERY_RESULT>>('articles', 'article', s)
+    if (a) return {...a, slug}
+  }
+  return null
+}
 
 export const getHomePage = () => cmsGlobal<T.HOME_QUERY_RESULT>('homePage')
 export const getServicesPage = () => cmsGlobal<T.SERVICES_PAGE_QUERY_RESULT>('servicesPage')

@@ -30,12 +30,12 @@ const GUIDES: Record<string, string[]> = {
     'ceramic-coating-vs-ppf-which-protects-better-against-scratches',
   ],
   'graphene-coating': ['ceramic-coating-for-cars', 'ceramic-coating-cost-ahmedabad-kochi'],
-  'exterior-protection': ['what-damages-car-paint-monsoon', 'hard-water-spots-car-paint', 'second-post'],
+  'exterior-protection': ['what-damages-car-paint-monsoon', 'hard-water-spots-car-paint', 'ppf-vs-ceramic-coating'],
   'interior-protection': ['car-leather-restoration'],
   'leather-restoration': ['car-leather-restoration'],
-  'paint-correction': ['first-post', 'hard-water-spots-car-paint'],
-  'detailing-and-polishing': ['first-post', 'what-damages-car-paint-monsoon', 'hard-water-spots-car-paint'],
-  'vehicle-wrapping': ['full-body-ppf-vs-front-end-ppf', 'second-post'],
+  'paint-correction': ['automatic-car-wash-damage', 'hard-water-spots-car-paint'],
+  'detailing-and-polishing': ['automatic-car-wash-damage', 'what-damages-car-paint-monsoon', 'hard-water-spots-car-paint'],
+  'vehicle-wrapping': ['full-body-ppf-vs-front-end-ppf', 'ppf-vs-ceramic-coating'],
 }
 
 type Props = {params: Promise<{slug: string}>}

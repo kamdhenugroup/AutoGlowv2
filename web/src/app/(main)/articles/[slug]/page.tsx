@@ -19,9 +19,9 @@ const getArticle = (slug: string) => fetchArticle(slug)
 /** The service each article leads to. */
 const SERVICE_FOR: [RegExp, {title: string; href: string; text: string}][] = [
   [/ppf/, {title: 'Paint protection film in Ahmedabad and Kochi', href: '/services/paint-protection-film', text: 'Packages, starting prices and how we fit GlanzPro PPF.'}],
-  [/ceramic|second-post/, {title: 'Ceramic coating in Ahmedabad and Kochi', href: '/services/ceramic-coating', text: 'Packages, starting prices and how the coating is applied.'}],
+  [/ceramic|ppf-vs-ceramic-coating/, {title: 'Ceramic coating in Ahmedabad and Kochi', href: '/services/ceramic-coating', text: 'Packages, starting prices and how the coating is applied.'}],
   [/leather/, {title: 'Leather restoration in Ahmedabad and Kochi', href: '/services/leather-restoration', text: 'How worn, faded and cracked leather is repaired.'}],
-  [/water|monsoon|first-post/, {title: 'Paint correction in Ahmedabad and Kochi', href: '/services/paint-correction', text: 'How swirl marks, spots and dull paint are removed.'}],
+  [/water|monsoon|automatic-car-wash-damage/, {title: 'Paint correction in Ahmedabad and Kochi', href: '/services/paint-correction', text: 'How swirl marks, spots and dull paint are removed.'}],
 ]
 
 export async function generateStaticParams() {

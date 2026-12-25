@@ -143,12 +143,12 @@ export const SEO_COPY: Record<string, SeoCopy> = {
     title: 'What Damages Car Paint in the Monsoon? | AutoGlow',
     description: "What really damages car paint in the Indian monsoon: how moisture, acidic dirt, hard water, humidity and poor washing affect your car's finish.",
   },
-  '/articles/first-post': {
+  '/articles/automatic-car-wash-damage': {
     was: 'Why Car Enthusiasts Avoid Automatic Car Washes | Are They Bad for Your Car?',
     title: 'Automatic Car Wash: Is It Bad for Your Car? | AutoGlow',
     description: 'Are automatic car washes bad for your car? See how they cause swirl marks and paint damage, and the safest way to wash your car instead.',
   },
-  '/articles/second-post': {
+  '/articles/ppf-vs-ceramic-coating': {
     was: 'Paint Protection Film (PPF) vs. Ceramic Coating: The Ultimate Guide',
     title: 'PPF vs Ceramic Coating: Which to Choose? | AutoGlow',
     description: 'PPF or ceramic coating? We compare the pros and cons of paint protection film and ceramic coating to help you pick the right protection for your car.',
