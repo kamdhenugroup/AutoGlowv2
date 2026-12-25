@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
       {source: '/live-chat', destination: '/whatsapp', permanent: true},
       ...Object.entries(RENAMED).map(([from, to]) => ({source: `/articles/${from}`, destination: `/articles/${to}`, permanent: true})),
       {source: '/contact', destination: '/book-inspection', permanent: true},
+      // Google still asks for this old brand page.
+      {source: '/brands/:brand', destination: '/brands', permanent: true},
     ]
   },
   async headers() {
