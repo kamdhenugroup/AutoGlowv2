@@ -1,5 +1,6 @@
 import type {Metadata} from 'next'
 import {getSettings} from '@/lib/data'
+import {searchCopy} from '@/lib/seo-copy'
 
 export const SITE_URL = 'https://autoglowcare.in'
 
@@ -56,8 +57,7 @@ export async function social({
  * Empty SEO keeps the layout's default title and description.
  */
 export async function pageMetadata(seo: Seo, path: string): Promise<Metadata> {
-  const title = seo?.title ?? undefined
-  const description = seo?.description ?? undefined
+  const {title, description} = searchCopy(path, seo?.title, seo?.description)
   const meta: Metadata = {...(title ? {title} : {}), ...(description ? {description} : {}), ...(await social({path, title, description}))}
   if (seo?.canonical) meta.alternates = {canonical: path}
   if (seo?.noindex) meta.robots = {index: false, follow: true}

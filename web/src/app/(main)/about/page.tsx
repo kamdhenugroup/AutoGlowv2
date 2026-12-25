@@ -4,6 +4,8 @@ import {getAboutPage} from '@/cms/queries'
 import {imageSrc} from '@/cms/image'
 import {pageMetadata} from '@/lib/seo'
 import {Section} from '@/components/ui'
+import {Crumbs} from '@/components/Crumbs'
+import {RelatedLinks} from '@/components/RelatedLinks'
 
 const getPage = () => getAboutPage()
 
@@ -17,6 +19,7 @@ export default async function AboutPage() {
   const img = imageSrc(p.image, '/placeholder/bwstudio.jpg', 2400)!
   return (
     <>
+      <Crumbs items={[{name: 'About', path: '/about'}]} />
       <section className="wrap pt-[clamp(56px,8vw,112px)] pb-[clamp(48px,6vw,88px)]">
         <h1 className="display max-w-[1100px] text-[clamp(46px,7.6vw,112px)]">{p.heading}</h1>
         <p className="mt-8 max-w-[640px] text-[18px] leading-relaxed text-body md:text-[22px]">{p.intro}</p>
@@ -62,6 +65,15 @@ export default async function AboutPage() {
           ))}
         </div>
       </Section>
+      <RelatedLinks
+        heading="See the work and the studios"
+        intro="AutoGlow has studios in Ahmedabad and Kochi, open every day from 10:00 to 19:00, and in Dubai and Abu Dhabi."
+        links={[
+          {title: 'All services', href: '/services', text: 'Film, coating, tint, wrapping, correction, detailing and repair.'},
+          {title: 'Packages and starting prices', href: '/packages/', text: 'Ten packages, with a free inspection before any work.'},
+          {title: 'Studios and directions', href: '/locations', text: 'Addresses, hours and WhatsApp lines.'},
+        ]}
+      />
     </>
   )
 }

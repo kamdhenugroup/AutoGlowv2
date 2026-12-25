@@ -5,6 +5,7 @@ import {getArticles} from '@/lib/data'
 import {shortDate} from '@/lib/format'
 import {pageMetadata} from '@/lib/seo'
 import {ArticleList} from '@/components/ArticleList'
+import {Crumbs} from '@/components/Crumbs'
 
 const getPage = () => getArticlesPage()
 
@@ -16,6 +17,7 @@ export default async function ArticlesPage() {
   const [page, articles] = await Promise.all([getPage(), getArticles()])
   return (
     <>
+      <Crumbs items={[{name: 'Articles', path: '/articles'}]} />
       <section className="wrap pt-[clamp(56px,8vw,112px)] pb-12">
         <h1 className="display max-w-[900px] text-[clamp(46px,7.6vw,112px)]">{page?.heading}</h1>
         <p className="mt-6 max-w-[600px] text-[18px] leading-relaxed text-body">{page?.intro}</p>

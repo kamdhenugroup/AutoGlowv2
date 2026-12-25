@@ -1,7 +1,7 @@
 import type {Metadata, Viewport} from 'next'
 import {Mona_Sans} from 'next/font/google'
 import {Toaster} from 'sonner'
-import {getLocations, getSettings} from '@/lib/data'
+import {getLocations, getServices, getSettings} from '@/lib/data'
 import {jsonLd, social} from '@/lib/seo'
 import {Header} from '@/components/Header'
 import {Footer} from '@/components/Footer'
@@ -32,10 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({children}: {children: React.ReactNode}) {
-  const [s, locations] = await Promise.all([getSettings(), getLocations()])
+  const [s, locations, services] = await Promise.all([getSettings(), getLocations(), getServices()])
   const organization = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': 'https://autoglowcare.in/#organization',
     name: s.siteName,
     url: s.siteUrl,
     logo: s.logoUrl,
@@ -57,7 +58,7 @@ export default async function RootLayout({children}: {children: React.ReactNode}
         </a>
         <Header nav={s.mainNav ?? []} cta={s.headerCta} />
         <main id="main">{children}</main>
-        <Footer s={s} />
+        <Footer s={s} services={services.map((x) => ({title: x.title ?? '', slug: x.slug ?? ''}))} />
         <MobileActions phones={phones} callLabel={s.stickyBar?.callLabel ?? ''} whatsappLabel={s.stickyBar?.whatsappLabel ?? ''} />
         <CookieConsent c={s.cookieConsent} />
         <Reveal />

@@ -2,6 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {getTermsPage} from '@/cms/queries'
 import {pageMetadata} from '@/lib/seo'
+import {Crumbs} from '@/components/Crumbs'
 import {RichText} from '@/components/RichText'
 import {TextLink} from '@/components/ui'
 
@@ -19,6 +20,7 @@ export default async function TermsPage() {
     : null
   return (
     <section className="wrap py-[clamp(56px,8vw,112px)]">
+      <Crumbs items={[{name: 'Terms & Conditions', path: '/terms'}]} />
       <div className="mx-auto max-w-[760px]">
         <h1 className="display text-[clamp(36px,4.8vw,68px)]">{p.heading}</h1>
         {updated && (
